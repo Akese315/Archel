@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=LearnHarness
+Comment=An agent harness for learning: adaptive teaching, practice, and a persistent knowledge graph.
+Exec="/home/axel/Applications/LearnHarness-0.6.1-x86_64.AppImage" --no-sandbox %U
+Terminal=false
+Type=Application
+Icon=learnharness
+StartupWMClass=learnharness
+Categories=Education;
+X-AppImage-Version=0.6.1

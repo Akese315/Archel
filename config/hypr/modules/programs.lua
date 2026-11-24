@@ -1,10 +1,11 @@
 local M = {
     terminal = "kitty",
-    fileManager = "dolphin",
+    fileManager = "thunar",
     browser = "firefox",
     menu = "rofi -show drun",
     launcher = "wofi --show drun",
-    zed = "zed",
+    zed = "zeditor",
+    spotify = "spotify",
     hyprlock = "hyprlock",
 }
 

@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=ComfyUI
+GenericName=Interface de génération d'images
+Comment=Serveur ComfyUI local (Qwen-Image-2.1 GGUF, Ideogram 4) — 127.0.0.1:8188
+Exec=/home/axel/IA/launch_comfyui.sh
+Icon=/home/axel/IA/scripts/icons/comfyui.png
+Terminal=false
+Categories=Graphics;
+Keywords=ia;image;generation;stable diffusion;qwen;ideogram;
+StartupNotify=false
+X-Desktop-File-Install-Version=0.28

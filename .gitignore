@@ -1,0 +1,7 @@
+# Sauvegardes générées par archel / link-config.sh
+*.bak
+*.bak-*
+*.save
+
+# Sorties de archiso/build.sh
+archiso/out/

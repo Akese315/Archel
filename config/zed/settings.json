@@ -1,0 +1,85 @@
+// Zed settings
+//
+// For information on how to configure Zed, see the Zed
+// documentation: https://zed.dev/docs/configuring-zed
+//
+// To see all of Zed's default settings without changing your
+// custom settings, run `zed: open default settings` from the
+// command palette (cmd-shift-p / ctrl-shift-p)
+{
+  "agent": {
+    "favorite_models": [],
+    "default_profile": "minimal",
+    "model_parameters": []
+  },
+  "ssh_connections": [
+    {
+      "host": "thor.sealix.eu",
+      "username": "egate",
+      "args": [],
+      "projects": [
+        {
+          "paths": [
+            "/home/egate"
+          ]
+        }
+      ]
+    }
+  ],
+  "language_models": {
+    "openai_compatible": {
+      "Maison": {
+        "api_url": "https://thor.sealix.eu:8091/v1",
+        "available_models": [
+          {
+            "name": "Qwen3.8-Flash-Next",
+            "max_tokens": 200000,
+            "max_output_tokens": 32000,
+            "max_completion_tokens": 200000,
+            "reasoning_effort": "medium",
+            "capabilities": {
+              "tools": true,
+              "images": true,
+              "parallel_tool_calls": true,
+              "prompt_cache_key": true,
+              "chat_completions": true,
+              "interleaved_reasoning": false,
+              "max_tokens_parameter": false
+            }
+          }
+        ]
+      }
+    }
+  },
+  "disable_ai": false,
+  "lsp": {
+    "clangd": {
+      "binary": {
+        "path": "/home/axel/.local/bin/clangd",
+        "arguments": []
+      }
+    }
+  },
+  "languages": {
+    "C": {
+      "language_servers": ["clangd"]
+    }
+  },
+  "edit_predictions": {
+    "open_ai_compatible_api": {
+      "prompt_format": "qwen",
+      "model": "Qwen3.8-Flash-Next",
+      "api_url": "https://thor.sealix.eu:8091/v1"
+    },
+    "provider": "ollama"
+  },
+  "cli_default_open_behavior": "existing_window",
+  "icon_theme": "Zed (Default)",
+  "ui_font_size": 16,
+  "buffer_font_size": 15,
+  "theme": {
+    "mode": "dark",
+    "light": "One Light",
+    "dark": "One Dark",
+  },
+}

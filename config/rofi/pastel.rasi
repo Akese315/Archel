@@ -1,0 +1,110 @@
+/* ============================================================
+   Pastel — Rofi theme
+   Fond #2E2B3F, surface #383450, accent #C9B8F0 (lavande),
+   accents rose #F7B8D3 / menthe #A8E6CF / ciel #A8D8EA.
+   ============================================================ */
+
+* {
+  bg:        #2e2b3ff2;
+  bg-alt:    #383450e6;
+  bg-sel:    #4b4470ff;
+  fg:        #f4f1fb;
+  fg-dim:    #a9a4c4;
+  accent:    #c9b8f0;
+  accent2:   #f7b8d3;
+  mint:      #a8e6cf;
+  sky:       #a8d8ea;
+  bord:      #4b466a;
+  font: "JetBrainsMono Nerd Font 11";
+}
+
+window {
+  width: 720px;
+  border: 2px;
+  border-color: @accent;
+  border-radius: 16px;
+  background-color: @bg;
+  padding: 0px;
+  spacing: 0px;
+  children: [ inputbar, listview ];
+}
+
+inputbar {
+  background-color: @bg-alt;
+  padding: 14px 18px;
+  spacing: 10px;
+  children: [ prompt, entry ];
+  border: 0px 0px 1px 0px;
+  border-color: @bord;
+  border-radius: 14px 14px 0px 0px;
+}
+
+prompt {
+  background-color: transparent;
+  text-color: @accent2; /* rose */
+  font: "JetBrainsMono Nerd Font Bold 12";
+  content: "▸ pastel //";
+}
+
+entry {
+  background-color: transparent;
+  text-color: @fg;
+  placeholder: "chercher…";
+  placeholder-color: @fg-dim;
+}
+
+listview {
+  background-color: transparent;
+  padding: 8px;
+  lines: 10;
+  spacing: 3px;
+  fixed-height: false;
+  dynamic: true;
+  scrollbar: true;
+  border: 0px;
+}
+
+scrollbar {
+  width: 4px;
+  background-color: transparent;
+  handle-color: @accent;
+  handle-width: 4px;
+  border: 0px;
+}
+
+element {
+  background-color: transparent;
+  text-color: @fg;
+  padding: 9px 14px;
+  spacing: 10px;
+  border: 0px 0px 0px 3px;
+  border-color: transparent;
+  border-radius: 10px;
+}
+
+element normal.normal {
+  background-color: transparent;
+  text-color: @fg;
+}
+
+element alternate.normal {
+  background-color: transparent;
+  text-color: @fg;
+}
+
+element selected.normal {
+  background-color: @bg-sel;
+  text-color: @fg;
+  border-color: @accent; /* lavender */
+}
+
+element-icon {
+  size: 22px;
+  background-color: transparent;
+}
+
+element-text {
+  background-color: transparent;
+  text-color: inherit;
+  highlight: bold #a8e6cf; /* mint matches */
+}

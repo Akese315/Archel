@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Logisim evolution
+Comment=Logisim evolution Java
+Exec=java -jar /home/axel/documents/insa/logique/logisim-evolution/logisim-evolution.jar
+Icon=/home/axel/documents/insa/logique/logisim-evolution/icon.png
+Type=Application
+Categories=Utility;
+Terminal=false

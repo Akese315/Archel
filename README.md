@@ -21,9 +21,16 @@ config/
 │   ├── hyprpaper.conf
 │   ├── modules/       # Programmes, raccourcis, apparence, écrans, règles...
 │   └── wallpapers/
+├── waybar/            # barre d'état
+├── rofi/  wlogout/    # lanceur et menu de session
+├── kitty/             # terminal
+├── zed/  Thunar/  gtk-3.0/
 └── sddm/
     ├── sddm.conf.d/   # Configuration du greeter SDDM
     └── themes/archel/ # Thème SDDM et ses fonds d’écran
+
+applications/          # entrées de menu (.desktop) personnelles
+link-config.sh         # importe / lie ces configurations avec ~/.config
 
 archiso/
 ├── build.sh           # construit l'ISO Archel (mkarchiso)
@@ -42,6 +49,41 @@ Pour utiliser la configuration :
   script d’installation du système.
 
 Les commandes et paquets exacts peuvent dépendre de l’image Archiso utilisée.
+
+## Configurations versionnées et liens
+
+Seule une partie de `~/.config` est versionnée — la configuration déclarative,
+pas les profils d'application ni les secrets :
+
+| Versionné | Exclu (et pourquoi) |
+| --- | --- |
+| `hypr`, `waybar`, `rofi`, `kitty`, `wlogout`, `zed`, `Thunar`, `gtk-3.0` | `mozilla` (profil navigateur, 442 Mo) |
+| `applications/*.desktop` (lanceurs perso) | `netbird` (tokens, profil) |
+| `config/sddm` (thème + greeter) | `opencode` (état, auth, skills) |
+
+`link-config.sh` gère les deux sens :
+
+```bash
+./link-config.sh            # sauvegarde puis lie ~/.config/<app> -> config/<app>
+./link-config.sh  --theme   # idem + thème SDDM et /etc/sddm.conf.d (sudo)
+./link-config.sh  status    # état des liens
+./link-config.sh  import    # importe la config du système vers le dépôt
+./link-config.sh  unlink    # retire les liens et restaure les sauvegardes
+```
+
+Après `link`, modifier `~/.config/hypr` revient à modifier le dépôt : un
+`git diff` montre directement les changements de configuration.
+
+**On lie des dossiers, jamais des fichiers.** L'outil `archel` réécrit ses
+fichiers via `tmp` + `rename` (`crates/archel-core/src/hyprland/mod.rs`) : un
+lien de fichier serait remplacé par un fichier ordinaire, alors qu'un lien de
+dossier continue de fonctionner. Ses sauvegardes `*.bak-*` (5 par fichier au
+plus) sont ignorées par git.
+
+L'ISO, elle, embarque de **vraies copies** (`build.sh` parcourt `config/*/` et
+les copie dans `/etc/skel/.config`) : elle ne dépend d'aucun chemin du dépôt.
+Les `applications/*.desktop` ne sont pas injectées dans l'ISO (elles pointent
+vers des AppImage de `~/Applications`).
 
 ## Image ISO Archiso
 
