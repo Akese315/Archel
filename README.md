@@ -208,16 +208,31 @@ Le script doit être lancé en root et vérifie que `/mnt` et `/mnt/boot/efi`
 sont montés. Il :
 
 1. copie le système live vers `/mnt` avec `rsync` ;
-2. génère `/mnt/etc/fstab` ;
-3. remplace le preset `mkinitcpio` Archiso ;
-4. active SDDM et NetworkManager ;
-5. copie le noyau depuis `/mnt/usr/lib/modules/*/vmlinuz` vers
-  `/mnt/boot/vmlinuz-linux`, puis génère les initramfs ;
-6. installe GRUB en mode UEFI ;
-7. copie le thème GRUB embarqué (`/usr/share/archel/grub-theme`) et règle
+2. nettoie les artefacts du live : autologin SDDM et root/tty2, `journald`
+   volatil, veille désactivée, services `choose-mirror`, `pacman-init`,
+   Hyper-V/VirtualBox/VMware, `livecd-*`, `cloud-init`, clés SSH, `machine-id`
+   et caches des utilisateurs ;
+3. configure les comptes : `root` verrouillé (administration par `sudo`) et
+   mot de passe de l'utilisateur demandé (ou via `ARCHEL_TARGET_PASSWORD`) ;
+4. génère `/etc/fstab` ;
+5. remplace le preset `mkinitcpio` Archiso ;
+6. active SDDM et NetworkManager ;
+7. copie le noyau depuis `/mnt/usr/lib/modules/*/vmlinuz` vers
+   `/mnt/boot/vmlinuz-linux`, puis génère les initramfs ;
+8. installe GRUB en mode UEFI ;
+9. copie le thème GRUB embarqué (`/usr/share/archel/grub-theme`) et règle
    `GRUB_THEME` ;
-8. active la détection des systèmes Windows avec `os-prober` ;
-9. génère la configuration GRUB.
+10. active la détection des systèmes Windows avec `os-prober` ;
+11. génère la configuration GRUB.
+
+L'utilisateur installé est celui du live (UID 1000, `axel` par défaut) et son
+mot de passe est demandé à l'installation :
+
+```bash
+sudo ./install-os-config.sh
+# ou, sans interaction :
+sudo ARCHEL_TARGET_PASSWORD='...' ./install-os-config.sh
+```
 
 Si la copie doit être faite manuellement avant l’exécution de `mkinitcpio` :
 

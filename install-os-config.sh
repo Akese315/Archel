@@ -1,11 +1,15 @@
 #!/bin/bash
 # Installe le système live sur le disque monté sur /mnt (ESP montée sur /mnt/boot/efi).
 # Usage : mount /dev/sdX2 /mnt ; mkdir -p /mnt/boot/efi ; mount /dev/sdX1 /mnt/boot/efi ; install.sh
+#
+# Le mot de passe de l'utilisateur cible est demandé interactivement, ou fourni
+# via ARCHEL_TARGET_PASSWORD (installation non interactive) :
+#   sudo ARCHEL_TARGET_PASSWORD='...' ./install-os-config.sh
 
 set -eE
 
 LOG="/var/log/install.log"
-TOTAL=9
+TOTAL=11
 CURRENT_STEP="initialisation"
 
 # --- Affichage -------------------------------------------------------------
@@ -54,6 +58,12 @@ ok "/mnt/boot/efi est monté ($(findmnt -no SOURCE /mnt/boot/efi))"
 
 [ -d /sys/firmware/efi ] || warn "Le live n'est pas démarré en UEFI : grub-install (EFI) risque d'échouer."
 
+if [ -f /mnt/etc/os-release ]; then
+    warn "Un système semble déjà installé sur /mnt : il sera écrasé."
+    warn "Ctrl+C pour annuler ; poursuite dans 10 s..."
+    sleep 10
+fi
+
 # --- 1. Copie du système ---------------------------------------------------
 step 1 "Copie du système vers /mnt (peut prendre plusieurs minutes)"
 rc=0
@@ -71,15 +81,106 @@ elif [ "$rc" -ne 0 ]; then
 fi
 ok "Système copié"
 
-# --- 2. fstab --------------------------------------------------------------
-step 2 "Génération du fstab"
+# --- 2. Nettoyage des artefacts du live ------------------------------------
+step 2 "Nettoyage des fichiers propres au système live"
+
+# Autologin : ne doit jamais être présent sur un système installé
+rm -f  /mnt/etc/sddm.conf.d/90-live-autologin.conf
+rm -rf /mnt/etc/systemd/system/getty@tty2.service.d
+
+# Comportement du live : journaux volatils, veille/capot ignorés
+rm -f  /mnt/etc/systemd/journald.conf.d/volatile-storage.conf
+rm -f  /mnt/etc/systemd/logind.conf.d/do-not-suspend.conf
+
+# Services du live et des machines virtuelles
+rm -f /mnt/etc/systemd/system/pacman-init.service
+rm -f /mnt/etc/systemd/system/etc-pacman.d-gnupg.mount
+for unit in pacman-init.service choose-mirror.service livecd-talk.service \
+            hv_fcopy_daemon.service hv_kvp_daemon.service hv_vss_daemon.service \
+            vboxservice.service vmtoolsd.service vmware-vmblock-fuse.service \
+            cloud-config.service cloud-final.service \
+            cloud-init-local.service cloud-init-main.service cloud-init-network.service; do
+    rm -f "/mnt/etc/systemd/system/multi-user.target.wants/$unit" \
+          "/mnt/etc/systemd/system/cloud-init.target.wants/$unit" \
+          "/mnt/etc/systemd/system/hyperv.target.wants/$unit"
+done
+rm -f /mnt/etc/systemd/system/sound.target.wants/livecd-alsa-unmuter.service
+
+# Outils du live
+rm -f  /mnt/usr/local/bin/archel-install-os
+rm -f  /mnt/root/.automated_script.sh /mnt/root/.zlogin
+
+# Identité propre à cette installation
+: > /mnt/etc/machine-id
+rm -f /mnt/etc/ssh/ssh_host_*
+arch-chroot /mnt ssh-keygen -A >/dev/null 2>&1 || warn "Régénération des clés SSH impossible (openssh absent ?)."
+
+# Caches et historiques du live
+for home in /mnt/home/*/; do
+    [ -d "$home" ] || continue
+    rm -rf "$home/.cache" "$home/.local/share/Trash"
+    rm -f  "$home/.bash_history" "$home/.zsh_history"
+done
+
+# Le fichier sudoers du live est renommé pour refléter son rôle réel
+if [ -f /mnt/etc/sudoers.d/10-archel-live ]; then
+    mv -f /mnt/etc/sudoers.d/10-archel-live /mnt/etc/sudoers.d/10-wheel
+    chmod 0440 /mnt/etc/sudoers.d/10-wheel
+fi
+
+cat > /mnt/etc/motd << 'EOF'
+
+  _    ____   ____ _   _ _____ _
+ / \  |  _ \ / ___| | | | ____| |
+/ ___ \|  _ <| |___|  _  | |___| |___
+/_/   \_\_| \_\\____|_| |_|_____|_____|
+
+  Arch Linux + Hyprland — Archel
+  https://github.com/Akese315/Archel
+
+EOF
+ok "Autologins, services live, identité et caches nettoyés"
+
+# --- 3. Comptes ------------------------------------------------------------
+step 3 "Configuration des comptes"
+
+# root verrouillé : l'administration passe par sudo
+arch-chroot /mnt passwd -l root >/dev/null
+ok "root verrouillé (administration via sudo)"
+
+TARGET_USER="${ARCHEL_TARGET_USER:-$(getent passwd 1000 | cut -d: -f1)}"
+[ -n "$TARGET_USER" ] || { echo "${RED}✘ Aucun utilisateur (UID 1000) dans le système copié.${RESET}"; exit 1; }
+
+# L'utilisateur doit être dans wheel pour sudo
+if ! arch-chroot /mnt id -nG "$TARGET_USER" | tr ' ' '\n' | grep -qx wheel; then
+    arch-chroot /mnt usermod -aG wheel "$TARGET_USER"
+    info "$TARGET_USER ajouté au groupe wheel"
+fi
+
+if [ -n "${ARCHEL_TARGET_PASSWORD:-}" ]; then
+    printf '%s:%s\n' "$TARGET_USER" "$ARCHEL_TARGET_PASSWORD" | arch-chroot /mnt chpasswd
+    ok "mot de passe de $TARGET_USER défini (ARCHEL_TARGET_PASSWORD)"
+else
+    while :; do
+        read -rsp "  Nouveau mot de passe pour $TARGET_USER : " pass1; echo
+        read -rsp "  Confirmation : " pass2; echo
+        [ -n "$pass1" ] || { warn "mot de passe vide refusé"; continue; }
+        [ "$pass1" = "$pass2" ] || { warn "les mots de passe ne correspondent pas"; continue; }
+        printf '%s:%s\n' "$TARGET_USER" "$pass1" | arch-chroot /mnt chpasswd
+        break
+    done
+    ok "mot de passe de $TARGET_USER défini"
+fi
+
+# --- 4. fstab --------------------------------------------------------------
+step 4 "Génération du fstab"
 genfstab -U /mnt > /mnt/etc/fstab
 info "Contenu :"
 sed 's/^/     /' /mnt/etc/fstab
 ok "fstab généré"
 
-# --- 3. Retirer la config du live -----------------------------------------
-step 3 "Suppression de la configuration archiso (preset mkinitcpio)"
+# --- 5. Retirer la config du live (mkinitcpio) -----------------------------
+step 5 "Suppression de la configuration archiso (preset mkinitcpio)"
 rm -f /mnt/etc/mkinitcpio.conf.d/archiso.conf
 cat > /mnt/etc/mkinitcpio.d/linux.preset << 'EOF'
 ALL_config="/etc/mkinitcpio.conf"
@@ -94,14 +195,14 @@ if grep -q 'archiso' /mnt/etc/mkinitcpio.conf; then
 fi
 ok "Preset 'linux' remplacé par le preset standard"
 
-# --- 4. Services -----------------------------------------------------------
-step 4 "Activation des services (sddm, NetworkManager) et de graphical.target"
-arch-chroot /mnt systemctl enable sddm NetworkManager
+# --- 6. Services -----------------------------------------------------------
+step 6 "Activation des services (sddm, NetworkManager) et de graphical.target"
+arch-chroot /mnt systemctl enable sddm NetworkManager >/dev/null 2>&1
 arch-chroot /mnt systemctl set-default graphical.target
 ok "Services activés"
 
-# --- 5. Initramfs ----------------------------------------------------------
-step 5 "Installation du noyau et génération des initramfs (mkinitcpio -P)"
+# --- 7. Initramfs ----------------------------------------------------------
+step 7 "Installation du noyau et génération des initramfs (mkinitcpio -P)"
 # Sur le live, le noyau n'est pas dans /boot du système : archiso le place sur le média (bootmnt).
 if [ ! -f /mnt/boot/vmlinuz-linux ]; then
     KERNEL_SRC=""
@@ -129,13 +230,13 @@ arch-chroot /mnt mkinitcpio -P
 [ -f /mnt/boot/initramfs-linux.img ] || { echo "${RED}✘ /boot/initramfs-linux.img est absent.${RESET}"; exit 1; }
 ok "initramfs générés"
 
-# --- 6. Installation de GRUB ----------------------------------------------
-step 6 "Installation de GRUB (UEFI)"
+# --- 8. Installation de GRUB ----------------------------------------------
+step 8 "Installation de GRUB (UEFI)"
 arch-chroot /mnt grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=GRUB --removable
 ok "GRUB installé sur la partition EFI"
 
-# --- 7. Thème GRUB ---------------------------------------------------------
-step 7 "Installation du thème GRUB"
+# --- 9. Thème GRUB ---------------------------------------------------------
+step 9 "Installation du thème GRUB"
 THEME_ROOT="/usr/share/archel/grub-theme"
 if [ -f "$THEME_ROOT/theme.txt" ]; then
     THEME_NAME="$(cat /usr/share/archel/grub-theme-name 2>/dev/null || echo archel)"
@@ -154,8 +255,8 @@ else
     warn "Aucun thème GRUB embarqué ($THEME_ROOT absent) : étape ignorée."
 fi
 
-# --- 8. os-prober ----------------------------------------------------------
-step 8 "Activation de os-prober (détection de Windows)"
+# --- 10. os-prober ---------------------------------------------------------
+step 10 "Activation de os-prober (détection de Windows)"
 if grep -q '^#\?GRUB_DISABLE_OS_PROBER' /mnt/etc/default/grub; then
     sed -i 's/^#\?GRUB_DISABLE_OS_PROBER=.*/GRUB_DISABLE_OS_PROBER=false/' /mnt/etc/default/grub
 else
@@ -163,8 +264,8 @@ else
 fi
 ok "GRUB_DISABLE_OS_PROBER=false"
 
-# --- 9. grub.cfg -----------------------------------------------------------
-step 9 "Génération de grub.cfg"
+# --- 11. grub.cfg ----------------------------------------------------------
+step 11 "Génération de grub.cfg"
 arch-chroot /mnt grub-mkconfig -o /boot/grub/grub.cfg
 [ -s /mnt/boot/grub/grub.cfg ] || { echo "${RED}✘ /boot/grub/grub.cfg est vide ou absent.${RESET}"; exit 1; }
 ok "grub.cfg généré"
