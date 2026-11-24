@@ -5,7 +5,7 @@
 set -eE
 
 LOG="/var/log/install.log"
-TOTAL=8
+TOTAL=9
 CURRENT_STEP="initialisation"
 
 # --- Affichage -------------------------------------------------------------
@@ -134,8 +134,28 @@ step 6 "Installation de GRUB (UEFI)"
 arch-chroot /mnt grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=GRUB --removable
 ok "GRUB installé sur la partition EFI"
 
-# --- 7. os-prober ----------------------------------------------------------
-step 7 "Activation de os-prober (détection de Windows)"
+# --- 7. Thème GRUB ---------------------------------------------------------
+step 7 "Installation du thème GRUB"
+THEME_ROOT="/usr/share/archel/grub-theme"
+if [ -f "$THEME_ROOT/theme.txt" ]; then
+    THEME_NAME="$(cat /usr/share/archel/grub-theme-name 2>/dev/null || echo archel)"
+    GRUB_DIR="/mnt/boot/grub"
+    [ -d "/mnt/boot/grub2" ] && GRUB_DIR="/mnt/boot/grub2"
+    mkdir -p "$GRUB_DIR/themes"
+    rm -rf "$GRUB_DIR/themes/$THEME_NAME"
+    cp -a "$THEME_ROOT" "$GRUB_DIR/themes/$THEME_NAME"
+    if grep -q '^#\?GRUB_THEME=' /mnt/etc/default/grub; then
+        sed -i "s|^#\?GRUB_THEME=.*|GRUB_THEME=\"$GRUB_DIR/themes/$THEME_NAME/theme.txt\"|" /mnt/etc/default/grub
+    else
+        echo "GRUB_THEME=\"$GRUB_DIR/themes/$THEME_NAME/theme.txt\"" >> /mnt/etc/default/grub
+    fi
+    ok "Thème GRUB « $THEME_NAME » installé dans $GRUB_DIR/themes/$THEME_NAME"
+else
+    warn "Aucun thème GRUB embarqué ($THEME_ROOT absent) : étape ignorée."
+fi
+
+# --- 8. os-prober ----------------------------------------------------------
+step 8 "Activation de os-prober (détection de Windows)"
 if grep -q '^#\?GRUB_DISABLE_OS_PROBER' /mnt/etc/default/grub; then
     sed -i 's/^#\?GRUB_DISABLE_OS_PROBER=.*/GRUB_DISABLE_OS_PROBER=false/' /mnt/etc/default/grub
 else
@@ -143,8 +163,8 @@ else
 fi
 ok "GRUB_DISABLE_OS_PROBER=false"
 
-# --- 8. grub.cfg -----------------------------------------------------------
-step 8 "Génération de grub.cfg"
+# --- 9. grub.cfg -----------------------------------------------------------
+step 9 "Génération de grub.cfg"
 arch-chroot /mnt grub-mkconfig -o /boot/grub/grub.cfg
 [ -s /mnt/boot/grub/grub.cfg ] || { echo "${RED}✘ /boot/grub/grub.cfg est vide ou absent.${RESET}"; exit 1; }
 ok "grub.cfg généré"

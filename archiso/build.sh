@@ -8,6 +8,8 @@
 #   ARCHEL_PASSWORD   mot de passe du live          (défaut : archel)
 #   ARCHEL_OUT        dossier de sortie de l'ISO    (défaut : archiso/out)
 #   ARCHEL_WORK       dossier de travail            (défaut : /var/tmp/archel-archiso-work)
+#   ARCHEL_GRUB_THEME     dépôt du thème GRUB       (défaut : ~/Programmation/grub-theme)
+#   ARCHEL_GRUB_THEME_NAME nom du thème installé    (défaut : scifi)
 #
 # La construction s'exécute avec sudo : mkarchiso en a besoin.
 
@@ -21,9 +23,20 @@ WORK_ROOT="${ARCHEL_WORK:-/var/tmp/archel-archiso-work}"
 LIVE_USER="${ARCHEL_USER:-axel}"
 LIVE_PASSWORD="${ARCHEL_PASSWORD:-archel}"
 
-BLUE=$'\e[1;34m'; GREEN=$'\e[1;32m'; RESET=$'\e[0m'
+BLUE=$'\e[1;34m'; GREEN=$'\e[1;32m'; YELLOW=$'\e[1;33m'; RESET=$'\e[0m'
 step() { echo; echo "${BLUE}==> $*${RESET}"; }
 ok()   { echo "${GREEN}  ✔ $*${RESET}"; }
+warn() { echo "${YELLOW}  ⚠ $*${RESET}"; }
+
+# Le script peut être lancé par sudo (EUID 0) : retrouve le home de l'appelant.
+if [ "$(id -u)" -eq 0 ] && [ -n "${SUDO_USER:-}" ]; then
+    USER_HOME="$(getent passwd "$SUDO_USER" | cut -d: -f6)"
+else
+    USER_HOME="$HOME"
+fi
+
+GRUB_THEME_SRC="${ARCHEL_GRUB_THEME:-$USER_HOME/Programmation/grub-theme}"
+GRUB_THEME_NAME="${ARCHEL_GRUB_THEME_NAME:-scifi}"
 
 # --------------------------------------------------------------------------
 # 0. Prérequis
@@ -80,6 +93,19 @@ cp -a "$REPO_ROOT/config/sddm/sddm.conf.d/." "$PROFILE/airootfs/etc/sddm.conf.d/
 
 # L'installateur embarqué, utilisable depuis le live : sudo archel-install-os
 install -Dm755 "$REPO_ROOT/install-os-config.sh" "$PROFILE/airootfs/usr/local/bin/archel-install-os"
+
+# Thème GRUB : embarqué pour que install-os-config.sh l'installe sur le disque.
+if [ -f "$GRUB_THEME_SRC/theme.txt" ]; then
+    install -d "$PROFILE/airootfs/usr/share/archel/grub-theme"
+    rsync -a --delete \
+        --exclude='.git' --exclude='readme.md' --exclude='setup.sh' \
+        "$GRUB_THEME_SRC/" "$PROFILE/airootfs/usr/share/archel/grub-theme/"
+    printf '%s\n' "$GRUB_THEME_NAME" > "$PROFILE/airootfs/usr/share/archel/grub-theme-name"
+    ok "thème GRUB « $GRUB_THEME_NAME » embarqué"
+else
+    warn "pas de theme.txt dans $GRUB_THEME_SRC : thème GRUB ignoré"
+fi
+
 ok "thème SDDM, sddm.conf.d et installateur copiés"
 
 # --------------------------------------------------------------------------

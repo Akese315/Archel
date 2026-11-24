@@ -113,7 +113,11 @@ L'image produite est un Arch Linux live complet :
 - au démarrage : SDDM en autologin sur tty1 (session Hyprland), console root
   de secours sur tty2 ;
 - `archel-install-os` est embarqué dans `/usr/local/bin` : c'est une copie de
-  `install-os-config.sh` prête à l'emploi sur le live.
+  `install-os-config.sh` prête à l'emploi sur le live ;
+- le thème GRUB (`~/Programmation/grub-theme`, « scifi » par défaut) est embarqué
+  dans `/usr/share/archel/grub-theme` et installé sur le disque par
+  `archel-install-os`. Le menu de l'ISO, lui, reste systemd-boot (UEFI) et
+  syslinux (BIOS).
 
 ### Construire l'ISO
 
@@ -136,6 +140,8 @@ Variables d'environnement facultatives :
 | `ARCHEL_PASSWORD` | `archel` | mot de passe du live |
 | `ARCHEL_OUT` | `archiso/out` | dossier de sortie de l'ISO |
 | `ARCHEL_WORK` | `/var/tmp/archel-archiso-work` | dossier de travail |
+| `ARCHEL_GRUB_THEME` | `~/Programmation/grub-theme` | dépôt du thème GRUB embarqué |
+| `ARCHEL_GRUB_THEME_NAME` | `scifi` | nom du thème installé sur le disque |
 
 Exemple : `ARCHEL_USER=axel ARCHEL_PASSWORD=monmotdepasse ./archiso/build.sh`
 
@@ -208,8 +214,10 @@ sont montés. Il :
 5. copie le noyau depuis `/mnt/usr/lib/modules/*/vmlinuz` vers
   `/mnt/boot/vmlinuz-linux`, puis génère les initramfs ;
 6. installe GRUB en mode UEFI ;
-7. active la détection des systèmes Windows avec `os-prober` ;
-8. génère la configuration GRUB.
+7. copie le thème GRUB embarqué (`/usr/share/archel/grub-theme`) et règle
+   `GRUB_THEME` ;
+8. active la détection des systèmes Windows avec `os-prober` ;
+9. génère la configuration GRUB.
 
 Si la copie doit être faite manuellement avant l’exécution de `mkinitcpio` :
 
