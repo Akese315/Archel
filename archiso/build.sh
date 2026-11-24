@@ -60,9 +60,16 @@ ok "Profil copié"
 # --------------------------------------------------------------------------
 step "Injection de la configuration Archel dans l'airootfs"
 
+# Tout config/<app>/ est un sous-dossier de ~/.config (sauf sddm, géré plus bas).
+# On copie de vrais fichiers : l'ISO ne doit dépendre d'aucun chemin du dépôt.
 mkdir -p "$PROFILE/airootfs/etc/skel/.config"
-rm -rf "$PROFILE/airootfs/etc/skel/.config/hypr"
-cp -a "$REPO_ROOT/config/hypr" "$PROFILE/airootfs/etc/skel/.config/hypr"
+for src in "$REPO_ROOT"/config/*/; do
+    name="$(basename -- "$src")"
+    [ "$name" = "sddm" ] && continue
+    rm -rf "$PROFILE/airootfs/etc/skel/.config/$name"
+    cp -a "$src" "$PROFILE/airootfs/etc/skel/.config/$name"
+    ok "~/.config/$name"
+done
 
 mkdir -p "$PROFILE/airootfs/usr/share/sddm/themes"
 rm -rf "$PROFILE/airootfs/usr/share/sddm/themes/archel"
@@ -73,7 +80,7 @@ cp -a "$REPO_ROOT/config/sddm/sddm.conf.d/." "$PROFILE/airootfs/etc/sddm.conf.d/
 
 # L'installateur embarqué, utilisable depuis le live : sudo archel-install-os
 install -Dm755 "$REPO_ROOT/install-os-config.sh" "$PROFILE/airootfs/usr/local/bin/archel-install-os"
-ok "hypr, thème SDDM, sddm.conf.d et installateur copiés"
+ok "thème SDDM, sddm.conf.d et installateur copiés"
 
 # --------------------------------------------------------------------------
 # 3. Utilisateur et session du live
