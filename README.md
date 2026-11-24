@@ -104,8 +104,8 @@ archiso/
 L'image produite est un Arch Linux live complet :
 
 - Hyprland, SDDM (thème `archel`), Waybar, Kitty, Dolphin, Firefox,
-  Rofi/Wofi, Zed, NetworkManager, PipeWire, Papirus, polices Noto et
-  JetBrains Mono ;
+  Rofi/Wofi, Zed, NetworkManager (avec Bluetooth via `bluez`/`bluez-utils`),
+  PipeWire, Papirus, polices Noto et JetBrains Mono ;
 - les outils d'installation et de secours de l'ISO Arch (parted, gdisk,
   rsync, arch-install-scripts, grub, efibootmgr…) ;
 - l'utilisateur du live est créé pendant la construction par
@@ -212,18 +212,23 @@ sont montés. Il :
    volatil, veille désactivée, services `choose-mirror`, `pacman-init`,
    Hyper-V/VirtualBox/VMware, `livecd-*`, `cloud-init`, clés SSH, `machine-id`
    et caches des utilisateurs ;
-3. configure les comptes : `root` verrouillé (administration par `sudo`) et
+3. configure la locale `fr_FR.UTF-8` (`locale-gen`) et le fuseau horaire
+   `Europe/Paris` avec l'horloge matérielle en UTC ;
+4. configure les comptes : `root` verrouillé (administration par `sudo`) et
    mot de passe de l'utilisateur demandé (ou via `ARCHEL_TARGET_PASSWORD`) ;
-4. génère `/etc/fstab` ;
-5. remplace le preset `mkinitcpio` Archiso ;
-6. active SDDM et NetworkManager ;
-7. copie le noyau depuis `/mnt/usr/lib/modules/*/vmlinuz` vers
+5. génère `/etc/fstab` ;
+6. remplace le preset `mkinitcpio` Archiso ;
+7. active SDDM, NetworkManager et Bluetooth ;
+8. copie le noyau depuis `/mnt/usr/lib/modules/*/vmlinuz` vers
    `/mnt/boot/vmlinuz-linux`, puis génère les initramfs ;
-8. installe GRUB en mode UEFI ;
-9. copie le thème GRUB embarqué (`/usr/share/archel/grub-theme`) et règle
-   `GRUB_THEME` ;
-10. active la détection des systèmes Windows avec `os-prober` ;
-11. génère la configuration GRUB.
+9. installe GRUB en mode UEFI ;
+10. copie le thème GRUB embarqué (`/usr/share/archel/grub-theme`) et règle
+    `GRUB_THEME` ;
+11. active la détection des systèmes Windows avec `os-prober` ;
+12. génère la configuration GRUB.
+
+Le live reste en `C.UTF-8`/UTC ; seuls les systèmes installés reçoivent
+`fr_FR.UTF-8` et `Europe/Paris`.
 
 L'utilisateur installé est celui du live (UID 1000, `axel` par défaut) et son
 mot de passe est demandé à l'installation :

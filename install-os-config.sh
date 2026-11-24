@@ -9,7 +9,7 @@
 set -eE
 
 LOG="/var/log/install.log"
-TOTAL=11
+TOTAL=12
 CURRENT_STEP="initialisation"
 
 # --- Affichage -------------------------------------------------------------
@@ -141,8 +141,20 @@ cat > /mnt/etc/motd << 'EOF'
 EOF
 ok "Autologins, services live, identité et caches nettoyés"
 
-# --- 3. Comptes ------------------------------------------------------------
-step 3 "Configuration des comptes"
+# --- 3. Locale et fuseau horaire -------------------------------------------
+step 3 "Configuration de la locale et du fuseau horaire"
+
+echo 'LANG=fr_FR.UTF-8' > /mnt/etc/locale.conf
+echo 'fr_FR.UTF-8 UTF-8' > /mnt/etc/locale.gen
+arch-chroot /mnt locale-gen >/dev/null
+ok "Locale fr_FR.UTF-8 générée"
+
+ln -sfn /usr/share/zoneinfo/Europe/Paris /mnt/etc/localtime
+arch-chroot /mnt hwclock --systohc --utc
+ok "Fuseau horaire Europe/Paris, RTC en UTC"
+
+# --- 4. Comptes ------------------------------------------------------------
+step 4 "Configuration des comptes"
 
 # root verrouillé : l'administration passe par sudo
 arch-chroot /mnt passwd -l root >/dev/null
@@ -172,15 +184,15 @@ else
     ok "mot de passe de $TARGET_USER défini"
 fi
 
-# --- 4. fstab --------------------------------------------------------------
-step 4 "Génération du fstab"
+# --- 5. fstab --------------------------------------------------------------
+step 5 "Génération du fstab"
 genfstab -U /mnt > /mnt/etc/fstab
 info "Contenu :"
 sed 's/^/     /' /mnt/etc/fstab
 ok "fstab généré"
 
-# --- 5. Retirer la config du live (mkinitcpio) -----------------------------
-step 5 "Suppression de la configuration archiso (preset mkinitcpio)"
+# --- 6. Retirer la config du live (mkinitcpio) -----------------------------
+step 6 "Suppression de la configuration archiso (preset mkinitcpio)"
 rm -f /mnt/etc/mkinitcpio.conf.d/archiso.conf
 cat > /mnt/etc/mkinitcpio.d/linux.preset << 'EOF'
 ALL_config="/etc/mkinitcpio.conf"
@@ -195,14 +207,14 @@ if grep -q 'archiso' /mnt/etc/mkinitcpio.conf; then
 fi
 ok "Preset 'linux' remplacé par le preset standard"
 
-# --- 6. Services -----------------------------------------------------------
-step 6 "Activation des services (sddm, NetworkManager) et de graphical.target"
-arch-chroot /mnt systemctl enable sddm NetworkManager >/dev/null 2>&1
+# --- 7. Services -----------------------------------------------------------
+step 7 "Activation des services (sddm, NetworkManager, Bluetooth) et de graphical.target"
+arch-chroot /mnt systemctl enable sddm NetworkManager bluetooth >/dev/null 2>&1
 arch-chroot /mnt systemctl set-default graphical.target
 ok "Services activés"
 
-# --- 7. Initramfs ----------------------------------------------------------
-step 7 "Installation du noyau et génération des initramfs (mkinitcpio -P)"
+# --- 8. Initramfs ----------------------------------------------------------
+step 8 "Installation du noyau et génération des initramfs (mkinitcpio -P)"
 # Sur le live, le noyau n'est pas dans /boot du système : archiso le place sur le média (bootmnt).
 if [ ! -f /mnt/boot/vmlinuz-linux ]; then
     KERNEL_SRC=""
@@ -230,13 +242,13 @@ arch-chroot /mnt mkinitcpio -P
 [ -f /mnt/boot/initramfs-linux.img ] || { echo "${RED}✘ /boot/initramfs-linux.img est absent.${RESET}"; exit 1; }
 ok "initramfs générés"
 
-# --- 8. Installation de GRUB ----------------------------------------------
-step 8 "Installation de GRUB (UEFI)"
+# --- 9. Installation de GRUB ----------------------------------------------
+step 9 "Installation de GRUB (UEFI)"
 arch-chroot /mnt grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=GRUB --removable
 ok "GRUB installé sur la partition EFI"
 
-# --- 9. Thème GRUB ---------------------------------------------------------
-step 9 "Installation du thème GRUB"
+# --- 10. Thème GRUB ---------------------------------------------------------
+step 10 "Installation du thème GRUB"
 THEME_ROOT="/usr/share/archel/grub-theme"
 if [ -f "$THEME_ROOT/theme.txt" ]; then
     THEME_NAME="$(cat /usr/share/archel/grub-theme-name 2>/dev/null || echo archel)"
@@ -255,8 +267,8 @@ else
     warn "Aucun thème GRUB embarqué ($THEME_ROOT absent) : étape ignorée."
 fi
 
-# --- 10. os-prober ---------------------------------------------------------
-step 10 "Activation de os-prober (détection de Windows)"
+# --- 11. os-prober ---------------------------------------------------------
+step 11 "Activation de os-prober (détection de Windows)"
 if grep -q '^#\?GRUB_DISABLE_OS_PROBER' /mnt/etc/default/grub; then
     sed -i 's/^#\?GRUB_DISABLE_OS_PROBER=.*/GRUB_DISABLE_OS_PROBER=false/' /mnt/etc/default/grub
 else
@@ -264,8 +276,8 @@ else
 fi
 ok "GRUB_DISABLE_OS_PROBER=false"
 
-# --- 11. grub.cfg ----------------------------------------------------------
-step 11 "Génération de grub.cfg"
+# --- 12. grub.cfg ----------------------------------------------------------
+step 12 "Génération de grub.cfg"
 arch-chroot /mnt grub-mkconfig -o /boot/grub/grub.cfg
 [ -s /mnt/boot/grub/grub.cfg ] || { echo "${RED}✘ /boot/grub/grub.cfg est vide ou absent.${RESET}"; exit 1; }
 ok "grub.cfg généré"

@@ -154,6 +154,8 @@ xdg-user-dirs
 # --- Archel : réseau, audio, sessions --------------------------------------
 networkmanager
 network-manager-applet
+bluez
+bluez-utils
 pipewire
 pipewire-alsa
 pipewire-pulse
