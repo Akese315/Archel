@@ -147,7 +147,14 @@ Exemple : `ARCHEL_USER=axel ARCHEL_PASSWORD=monmotdepasse ./archiso/build.sh`
 
 ### Tester et graver
 
+Pour le test dans une VM, `run_archiso` a besoin de `qemu-desktop` : il fournit
+`qemu-system-x86_64`, le module d'affichage SDL utilisé par défaut et les
+firmware UEFI `edk2-ovmf` (référencés par `run_archiso -u`). `qemu-base` seul ne
+suffit pas : il n'embarque ni interface graphique SDL/GTK ni audio PulseAudio.
+
 ```bash
+sudo pacman -S --needed qemu-desktop   # archiso doit déjà être installé
+
 # QEMU, démarrage UEFI
 sudo run_archiso -u -i archiso/out/archel-*.iso
 
