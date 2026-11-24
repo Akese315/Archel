@@ -1,0 +1,22 @@
+# remove from airootfs!
+# Crée l'utilisateur du système live Archel pendant la construction de l'airootfs.
+# ARCHEL_LIVE_USER / ARCHEL_LIVE_PASSWORD sont remplacés par archiso/build.sh
+# (ou par les variables d'environnement ARCHEL_USER / ARCHEL_PASSWORD).
+#
+# Le marqueur "remove from airootfs!" en première ligne fait supprimer ce hook
+# de l'airootfs par le hook zzzz99 du profil releng : il ne doit pas se
+# retrouver sur le système installé.
+
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = *
+
+[Action]
+Description = Création de l'utilisateur live Archel...
+When = PostTransaction
+Exec = /usr/bin/bash -c 'set -e; u="ARCHEL_LIVE_USER"; p="ARCHEL_LIVE_PASSWORD"; id "$u" >/dev/null 2>&1 || useradd -m -G wheel -s /bin/bash "$u"; printf "%s:%s\n" "$u" "$p" | chpasswd'
+Depends = shadow
+Depends = bash
+Depends = coreutils

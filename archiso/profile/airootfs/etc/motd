@@ -1,0 +1,19 @@
+
+   _    ____   ____ _   _ _____ _
+  / \  |  _ \ / ___| | | | ____| |
+ / _ \ | |_) | |   | |_| |  _| | |
+/ ___ \|  _ <| |___|  _  | |___| |___
+/_/   \_\_| \_\\____|_| |_|_____|_____|
+
+  Arch Linux + Hyprland — image live Archel
+  https://github.com/Akese315/Archel
+
+  Session graphique : SDDM sur tty1 (utilisateur du live, mot de passe : voir README)
+  Console de secours : root sur tty2 (Ctrl+Alt+F2)
+
+  Installer sur un disque :
+    1. partitionner (cfdisk, parted…) puis
+         mount /dev/sdX2 /mnt
+         mkdir -p /mnt/boot/efi
+         mount /dev/sdX1 /mnt/boot/efi
+    2. sudo archel-install-os

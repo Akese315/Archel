@@ -6,6 +6,8 @@ Le dépôt contient :
 
 - une configuration Hyprland modulaire en Lua ;
 - un thème SDDM nommé `archel` ;
+- un profil Archiso complet (`archiso/`) qui construit une image ISO live
+  d'Archel, installable avec `install-os-config.sh` ;
 - des scripts pour préparer un système installé depuis un environnement live Arch ;
 - un script pour copier la configuration dans l’arborescence `airootfs` d’un projet Archiso.
 
@@ -22,6 +24,10 @@ config/
 └── sddm/
     ├── sddm.conf.d/   # Configuration du greeter SDDM
     └── themes/archel/ # Thème SDDM et ses fonds d’écran
+
+archiso/
+├── build.sh           # construit l'ISO Archel (mkarchiso)
+└── profile/           # profil Archiso (airootfs, paquets, démarrage)
 ```
 
 ## Prérequis
@@ -37,10 +43,78 @@ Pour utiliser la configuration :
 
 Les commandes et paquets exacts peuvent dépendre de l’image Archiso utilisée.
 
-## Installation dans un projet Archiso
+## Image ISO Archiso
 
-`install-sddm-config.sh` est prévu pour être exécuté depuis un dépôt placé à côté
-d’une arborescence Archiso contenant `airootfs` :
+Le dépôt contient un profil Archiso complet dans `archiso/` :
+
+```text
+archiso/
+├── build.sh          # construit l'ISO avec mkarchiso
+└── profile/          # profil Archiso
+    ├── profiledef.sh     # nom, label, bootmodes, permissions
+    ├── packages.x86_64   # paquets officiels uniquement (aucun AUR)
+    ├── pacman.conf
+    ├── bootstrap_packages
+    ├── airootfs/         # utilisateur live, SDDM, NetworkManager, motd…
+    ├── efiboot/  grub/  syslinux/
+```
+
+L'image produite est un Arch Linux live complet :
+
+- Hyprland, SDDM (thème `archel`), Waybar, Kitty, Dolphin, Firefox,
+  Rofi/Wofi, Zed, NetworkManager, PipeWire, Papirus, polices Noto et
+  JetBrains Mono ;
+- les outils d'installation et de secours de l'ISO Arch (parted, gdisk,
+  rsync, arch-install-scripts, grub, efibootmgr…) ;
+- l'utilisateur du live est créé pendant la construction par
+  `airootfs/etc/pacman.d/hooks/zz-archel-create-user.hook` ;
+- au démarrage : SDDM en autologin sur tty1 (session Hyprland), console root
+  de secours sur tty2 ;
+- `archel-install-os` est embarqué dans `/usr/local/bin` : c'est une copie de
+  `install-os-config.sh` prête à l'emploi sur le live.
+
+### Construire l'ISO
+
+Prérequis : le paquet `archiso` (`sudo pacman -S archiso`) et environ
+15 Gio d'espace libre pour le dossier de travail.
+
+```bash
+./archiso/build.sh
+# ISO générée dans archiso/out/
+```
+
+Le script copie le profil dans un dossier de travail, y injecte `config/hypr`,
+le thème SDDM et `install-os-config.sh`, puis lance `mkarchiso` (via sudo).
+
+Variables d'environnement facultatives :
+
+| Variable | Défaut | Rôle |
+| --- | --- | --- |
+| `ARCHEL_USER` | `axel` | utilisateur du système live |
+| `ARCHEL_PASSWORD` | `archel` | mot de passe du live |
+| `ARCHEL_OUT` | `archiso/out` | dossier de sortie de l'ISO |
+| `ARCHEL_WORK` | `/var/tmp/archel-archiso-work` | dossier de travail |
+
+Exemple : `ARCHEL_USER=axel ARCHEL_PASSWORD=monmotdepasse ./archiso/build.sh`
+
+### Tester et graver
+
+```bash
+# QEMU, démarrage UEFI
+sudo run_archiso -u -i archiso/out/archel-*.iso
+
+# clé USB (remplacer sdX par le bon périphérique !)
+sudo dd if=archiso/out/archel-*.iso of=/dev/sdX bs=4M status=progress oflag=sync
+```
+
+Depuis le live : partitionner (`cfdisk`, `parted`…), monter la racine sur
+`/mnt` et l'ESP sur `/mnt/boot/efi`, puis lancer `sudo archel-install-os`
+(voir la section suivante).
+
+### Installation dans un projet Archiso existant
+
+`install-sddm-config.sh` reste utilisable pour copier la configuration dans une
+arborescence Archiso contenant `airootfs` :
 
 ```text
 projet-archiso/

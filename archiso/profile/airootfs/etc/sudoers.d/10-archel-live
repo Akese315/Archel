@@ -1,0 +1,2 @@
+# Droits sudo pour le groupe wheel (live Archel).
+%wheel ALL=(ALL:ALL) ALL
