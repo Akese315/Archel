@@ -1,0 +1,228 @@
+/* =========================================================
+   Pastel — waybar theme
+   base #2e2b3f · text #f4f1fb · muted #a9a4c4
+   rose #f7b8d3 · peach #ffd6ba · mint #a8e6cf
+   sky #a8d8ea · lavender #c9b8f0 · butter #fdebb0
+   ========================================================= */
+
+* {
+    font-family: "Noto Sans", "Font Awesome 6 Free", "JetBrainsMono Nerd Font", sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    border: none;
+    min-height: 0;
+}
+
+window#waybar {
+    background: rgba(46, 43, 63, 0.90);
+    color: #f4f1fb;
+
+    border-radius: 18px;
+
+    margin: 8px 14px;
+    padding: 0 10px;
+}
+
+/* =========================================================
+   GENERAL MODULE STYLE
+   ========================================================= */
+
+#cpu,
+#memory,
+#network,
+#pulseaudio,
+#battery,
+#clock {
+    background: rgba(201, 184, 240, 0.10); /* lavender haze */
+
+    border-radius: 13px;
+
+    padding: 0 16px;
+    margin: 7px 4px;
+
+    min-width: 72px;
+
+    transition:
+        background 150ms ease,
+        color 150ms ease;
+}
+
+/* =========================================================
+   LEFT LAUNCHER
+   ========================================================= */
+
+#custom-launcher {
+    font-size: 25px;
+    color: #f7b8d3; /* rose */
+
+    padding: 0 16px;
+    margin: 7px 5px;
+
+    border-radius: 13px;
+
+    background: rgba(247, 184, 211, 0.10);
+}
+
+#custom-launcher:hover {
+    background: rgba(247, 184, 211, 0.22);
+    color: #ffd6ba;
+}
+
+/* =========================================================
+   TASKBAR
+   ========================================================= */
+
+#taskbar {
+    padding: 0;
+    margin: 0;
+}
+
+#taskbar button {
+    background: transparent;
+
+    padding: 4px 10px;
+    margin: 3px 5px;
+
+    border-radius: 13px;
+
+    min-width: 58px;
+    min-height: 52px;
+
+    transition:
+        background 150ms ease,
+        margin 150ms ease;
+}
+
+#taskbar button:hover {
+    background: rgba(168, 216, 234, 0.14); /* sky */
+}
+
+#taskbar button.active {
+    background: rgba(168, 230, 207, 0.18); /* mint */
+}
+
+/* =========================================================
+   CPU — sky
+   ========================================================= */
+
+#cpu {
+    min-width: 82px;
+    color: #a8d8ea;
+}
+
+#cpu:hover {
+    background: rgba(168, 216, 234, 0.20);
+}
+
+/* =========================================================
+   MEMORY — lavender
+   ========================================================= */
+
+#memory {
+    min-width: 82px;
+    color: #c9b8f0;
+}
+
+#memory:hover {
+    background: rgba(201, 184, 240, 0.20);
+}
+
+/* =========================================================
+   NETWORK — mint
+   ========================================================= */
+
+#network {
+    min-width: 130px;
+    color: #a8e6cf;
+}
+
+#network:hover {
+    background: rgba(168, 230, 207, 0.20);
+}
+
+#network.disconnected {
+    color: #f2a0a0; /* pastel red */
+}
+
+/* =========================================================
+   AUDIO — peach
+   ========================================================= */
+
+#pulseaudio {
+    min-width: 90px;
+    color: #ffd6ba;
+}
+
+#pulseaudio:hover {
+    background: rgba(255, 214, 186, 0.20);
+}
+
+#pulseaudio.muted {
+    color: #f2a0a0;
+}
+
+/* =========================================================
+   BATTERY — mint, états dynamiques
+   ========================================================= */
+
+#battery {
+    min-width: 84px;
+    color: #a8e6cf;
+}
+
+#battery:hover {
+    background: rgba(168, 230, 207, 0.20);
+}
+
+#battery.charging,
+#battery.plugged {
+    color: #a8d8ea; /* sky */
+}
+
+#battery.warning {
+    color: #fdebb0; /* butter */
+}
+
+#battery.critical {
+    color: #f2a0a0; /* rouge pâle, clignotant */
+    animation: battery-blink 1s ease-in-out infinite alternate;
+}
+
+@keyframes battery-blink {
+    from { opacity: 1; }
+    to   { opacity: 0.4; }
+}
+
+/* =========================================================
+   CLOCK — rose
+   ========================================================= */
+
+#clock {
+    min-width: 100px;
+
+    font-size: 17px;
+    font-weight: 600;
+
+    color: #f7b8d3;
+}
+
+#clock:hover {
+    background: rgba(247, 184, 211, 0.20);
+}
+
+/* =========================================================
+   TOOLTIP
+   ========================================================= */
+
+tooltip {
+    background: rgba(46, 43, 63, 0.97);
+
+    border-radius: 12px;
+    border: 1px solid rgba(201, 184, 240, 0.35);
+
+    padding: 8px 12px;
+
+    color: #f4f1fb;
+
+    font-size: 14px;
+}
