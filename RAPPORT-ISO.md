@@ -113,7 +113,14 @@ Les DB `core`/`extra` n'existaient pas → `pacman -S` échouait tant que `pacma
 - `bin/powermenu.sh` (menu rofi verrouiller/suspendre/redémarrer/éteindre), `bin/brightness.sh`, `bin/setup-backlight.sh` (règle udev `90-backlight.rules` + `usermod -aG video`).
 
 **Vérifications effectuées** :
-- Repli natif prouvé par captures d'écran (`grim`) : après `SIGUSR1` la zone du bas est pixel-identique au fond d'écran ; après `SIGUSR2` la barre revient identique. Le fallback auto a aussi loggué `hide (inactif 9s)`.
+- Repli natif prouvé par captures d'écran (`grim`) : après `SIGUSR1` la zone du bas est pixel-identique au fond d'écran (diff ~46) ; après `SIGUSR2` la barre revient identique. Repli **automatique** confirmé : `hide (inactif 8s)` puis diff 45 → la barre disparaît seule après 8 s sans mouvement de souris.
+- `hyprctl layers` ne reflète pas le mode invisible (la surface reste listée) : seule une capture d'écran prouve le hide.
+
+**Bugs rencontrés et corrigés en session** :
+- `kill -USR1 -x waybar` dans un script bash → le builtin `kill` ne connaît pas `-x` (« illegal pid », masqué par `2>/dev/null`) → **le signal n'était jamais envoyé**, aucun repli auto. Corrigé : `pkill -USR1/-USR2 -x waybar`.
+- Envoi de `SIGUSR2` à waybar < 1 s après son lancement → waybar tué (handler pas encore installé ; SIGUSR2 par défaut = terminate). Corrigé : plus d'envoi initial (l'état de départ est visible, `mode: dock`).
+- Plusieurs wrappers possibles (autostart + relance manuelle) → waybar dupliquée ("deux nav") et signaux hide/show contradictoires. Corrigé : verrou `flock` anti-doublon + `pkill` des waybar orphelins au démarrage + resync `HIDDEN=0` à chaque relance.
+- Waybar 0.16 : `on-sigusr1/2` valent `show|hide|toggle|reload|noop` (parsing insensible à la casse via `capitalize`).
 - Polling batterie confirmé en `-l debug` : `battery: worker interval is 2000` → en prod, lecture de `BAT0` toutes les 10 s.
 - `hyprctl binds` liste bien `XF86MonBrightnessUp/Down`.
 - `archel settings` démarre bien la GUI (les anciens `archel settings sys` échouaient).

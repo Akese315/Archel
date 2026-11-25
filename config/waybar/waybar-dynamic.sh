@@ -8,6 +8,10 @@ DIR="$HOME/.config/waybar"
 IDLE_TIMEOUT="${WAYBAR_IDLE_TIMEOUT:-8}"   # secondes d'inactivité avant repli
 ZONE=80                                     # hauteur de la zone de détection en bas (px effectifs)
 
+# Verrou anti-doublon : une seule instance du wrapper (sinon les signaux hide/show se contredisent)
+exec 9>"$DIR/.waybar-dynamic.lock"
+flock -n 9 || { echo "waybar-dynamic: instance déjà active, abandon"; exit 0; }
+
 detect_mode() {
     hyprctl monitors -j | jq -r '
         if (length == 1) and ((.[0].height / .[0].scale) <= 1000)
@@ -44,11 +48,15 @@ mouse_in_bar_zone() {
     [ "$yeff" -gt $(( effH - ZONE )) ]
 }
 
+# Tuer d'éventuels waybar orphelins (l'ancien wrapper sortira de sa boucle tout seul)
+pkill -x waybar 2>/dev/null
+sleep 0.5
+
 MODE=$(detect_mode)
 gen_config "$MODE"
 echo "$MODE" > "$DIR/.mode"
 echo "waybar-dynamic: mode=$MODE"
-start_waybar
+start_waybar   # démarre visible (mode: dock)
 
 HIDDEN=0
 LAST_POS=""
@@ -69,6 +77,7 @@ while kill -0 "$WPID" 2>/dev/null; do
             wait "$WPID" 2>/dev/null
             echo "waybar-dynamic: mode -> $MODE, relance waybar"
             start_waybar
+            HIDDEN=0   # la nouvelle instance démarre visible
         fi
     fi
 
@@ -80,12 +89,12 @@ while kill -0 "$WPID" 2>/dev/null; do
             LAST_POS="$pos"; LAST_MOVE=$now
             if mouse_in_bar_zone && [ "$HIDDEN" = "1" ]; then
                 HIDDEN=0
-                kill -USR2 -x waybar 2>/dev/null   # natif: show
+                pkill -USR2 -x waybar 2>/dev/null   # natif: show
                 echo "waybar-dynamic: show (souris en zone basse)"
             fi
         elif [ $(( now - LAST_MOVE )) -ge "$IDLE_TIMEOUT" ] && [ "$HIDDEN" = "0" ] && ! mouse_in_bar_zone; then
             HIDDEN=1
-            kill -USR1 -x waybar 2>/dev/null       # natif: hide
+            pkill -USR1 -x waybar 2>/dev/null      # natif: hide
             echo "waybar-dynamic: hide (inactif $(( now - LAST_MOVE ))s)"
         fi
     fi
