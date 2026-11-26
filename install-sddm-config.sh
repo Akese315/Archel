@@ -48,5 +48,20 @@ if [ -d "$REPO_ROOT/config/sddm/sddm.conf.d" ]; then
 fi
 
 
+# ============================================================
+# X11 - CLAVIER (layouts fr,us pour le switch AZERTY/QWERTY du greeter)
+# ============================================================
+
+if [ -d "$REPO_ROOT/config/x11" ]; then
+
+    echo "→ Installation de la configuration X11 (clavier)..."
+
+    mkdir -p "$ROOT/airootfs/etc/X11/xorg.conf.d"
+
+    cp -a "$REPO_ROOT/config/x11/xorg.conf.d/." "$ROOT/airootfs/etc/X11/xorg.conf.d/"
+
+fi
+
+
 echo
 echo "✓ Configuration Archel installée avec succès."

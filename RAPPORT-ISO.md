@@ -147,3 +147,45 @@ Les DB `core`/`extra` n'existaient pas → `pacman -S` échouait tant que `pacma
 ## Sources clonées
 
 `~/Projects/Archel` (config Hyprland/SDDM/ISO), `~/Projects/Archel-settings` (app Rust/Qt6).
+
+## 13. Daemon de notifications (mako)
+
+**Constat** : seul `libnotify` (librairie client) était présent → `notify-send` échouait (`ServiceUnknown`). L'OSD luminosité (`hyprctl notify` dans `~/bin/brightness.sh`) n'en a pas besoin, c'est l'OSD interne d'Hyprland.
+
+**Fix** : `pacman -S mako` + config pastel `config/mako/config` (même palette que waybar/rofi) + lancement dans `config/hypr/modules/autostart.lua` (`command -v mako && exec mako`).
+
+**→ Pour l'ISO** : ajouter le paquet `mako` à la liste de base + copier `config/mako/` dans `~/.config/` de l'airootfs.
+
+Maj OSD : `bin/volume.sh` (up/down/mute/get, mute = `pactl set-sink-mute toggle`) appelé par les binds `XF86Audio*` de `keybinds.lua` ; `anchor=center` dans les sections `[app-name=Luminosité]` / `[app-name=Volume]` de `config/mako/config` → OSD centré écran. Copier `bin/volume.sh` dans l'airootfs.
+
+## 14. SDDM — login toujours en QWERTY + rien ne s'affiche quand le compte est verrouillé
+
+**Symptômes** :
+- Écran de login SDDM toujours en QWERTY (`X11 Layout: (unset)` dans `localectl`, aucun `xorg.conf.d`) alors que la session Hyprland est en `fr`.
+- Après 3 mauvais mots de passe, `pam_faillock` (deny=3, unlock_time=600 par défaut) verrouille le compte : PAM n'envoie plus que des messages texte (« Le compte est verrouillé… (10 minutes left to unlock) ») et `pam_authenticate` ne rend plus la main → le daemon n'envoie aucun `LoginFailed` et le thème n'affichait **rien** (il ne gérait que `onLoginFailed`) : écran figé.
+
+**Fix** (thème `config/sddm/themes/archel/Main.qml` + `~/sddm-archel/Main.qml`) :
+- Switch **AZERTY/QWERTY en bas à gauche** du greeter, qui bascule les groupes XKB via l'objet `keyboard` exposé par SDDM 0.21 (`keyboard.layouts` / `currentLayout` / `setCurrentLayout`). Libellé AZERTY/QWERTY déduit du `shortName` (`fr`/`us`).
+- `config/x11/xorg.conf.d/00-keyboard.conf` : `XkbLayout "fr,us"` + `grp:alt_shift_toggle` → 2 groupes XKB dans le serveur X du greeter (SDDM ne passe pas `-config` à Xorg, il lit bien `/etc/X11/xorg.conf.d`). AZERTY par défaut.
+- `Connections` : handler `onInformationMessage` → affiche les messages PAM (verrouillage faillock) en ambre ; `onLoginFailed`/`onLoginSucceeded` gèrent `loginPending` ; **watchdog 20 s** qui réactive l'interface si le daemon ne répond jamais (cas du compte verrouillé).
+
+**→ Pour l'ISO** : copier `config/x11/` dans `airootfs/etc/X11/` (fait dans `install-sddm-config.sh`) ; sur une machine existante : `sudo bash ~/apply-sddm-archel.sh` (installe aussi `00-keyboard.conf`) puis redémarrer.
+
+**Vérifications** : `qmllint` OK sur les deux `Main.qml` ; chargement offscreen via `qml6` avec stubs des context properties (`sddm`, `keyboard`, `config`, `userModel`, `sessionModel`) : thème chargé sans erreur, `doLogin()` → `loginPending=true`, `informationMessage`/`loginFailed` → retour à `false`, switch visible, labels `AZERTY`/`QWERTY`, bascule `currentLayout` 0→1 OK.
+
+## 15. Hyprland — navigation workspaces façon Windows + Spotify caché
+
+**Demande** : Alt+Tab pour changer d'app, Ctrl+Alt+flèches pour les workspaces (croissant/décroissant avec wrap 1↔9), Spotify accessible (fenêtre cachée sur un workspace).
+
+**Fix** (`config/hypr/modules/keybinds.lua`, `rules.lua`, `bin/spotify-toggle.sh`) :
+- `ALT+Tab` / `ALT+SHIFT+Tab` = `hl.dsp.window.cycle_next()` (cycle fenêtres DU workspace actif ; l'ancien `focus { last = true }` suivait la dernière fenêtre globale → saut de workspace si elle était ailleurs, ex. Spotify).
+- `CTRL+ALT+droite/gauche` = workspace suivante/précédente **avec wrap-around 1..9** (formule `((id-1+delta)%9+9)%9+1`, testée sous lua5.4 : 1+gauche=9, 9+droite=1). `CTRL+ALT+MAJ+flèche` = déplacer la fenêtre active dessus (`window.move { follow = true }`).
+- `SUPER+1..9` / `SUPER+MAJ+1..9` = aller au ws N / y déplacer la fenêtre (boucle façon config shipped).
+- Note Hyprland 0.57 : l'IPC `hyprctl dispatch <legacy>` est parsé en Lua (`hl.dispatch(...)`) ; `hl.dsp.exec_raw("workspace e+1")` spawnerait un process → ne PAS utiliser. Utiliser `hl.dsp.focus({ workspace = id })` / `hl.dsp.window.move({ workspace = id, window = "address:...", follow = ... })`.
+- Spotify/VLC : windowrule `workspace = "2 silent"` (avant : ws 9) ; `SUPER+M` (`bin/spotify-toggle.sh`) ramène la fenêtre sur le ws actif en grand (ou la renvoie sur le ws 2). La fenêtre existante a été déplacée 9→2 en live.
+
+**Vérifié** : `hyprctl reload` ok ; binds enregistrés (modmask 12/13 = fonctions, SUPER+1..9 = focus, SUPER+SHIFT+1..9 = move) ; fenêtre Spotify bien passée ws 9 → 2 sans changer le ws actif ; `focus({workspace=2})` OK via IPC.
+
+**Maj §15** : Spotify/VLC restent sur le **ws 9** (`workspace = "9 silent"`, `HIDDEN_WS=9` dans `bin/spotify-toggle.sh`) — atteindre via `SUPER+9` ou `CTRL+ALT+gauche` depuis ws 1 (wrap). Animation workspaces passée en `style = "fade"` (`appearance.lua`) : le slide par défaut partait dans le mauvais sens lors du wrap 1→9 (direction calculée sur le delta numérique). Fenêtre Spotify déplacée 2→9 en live, ws actif inchangé.
+
+**Maj §15 (animation)** : le slide est conservé (plus de fade). Le 2e argument du style d'animation force la direction (`"slide left"` / `"slide right"`, lu dans `WorkspaceAnimationController.cpp`) : les binds `CTRL+ALT+flèches` appellent `hl.animation(...)` à chaud (vérifié appelable à runtime via IPC, `pcall` de sécurité) pour poser la bonne direction selon la touche **avant** le `hl.dispatch`, donc le wrap 1→9 à gauche slide bien à gauche. `appearance.lua` : workspaces/workspacesIn/workspacesOut en `style = "slide"` (bezier pastel).

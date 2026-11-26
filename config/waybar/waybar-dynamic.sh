@@ -21,7 +21,7 @@ detect_mode() {
 gen_config() {
     local mode="$1"
     if [ "$mode" = "laptop" ]; then
-        jq '.height = 66 | .["wlr/taskbar"]["icon-size"] = 26' \
+        jq '.height = 64 | .["wlr/taskbar"]["icon-size"] = 40' \
             "$DIR/config" > "$DIR/config-active.json"
     else
         jq '.height = 64 | .["wlr/taskbar"]["icon-size"] = 40' \

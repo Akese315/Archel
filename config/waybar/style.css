@@ -55,8 +55,12 @@ window#waybar {
     font-size: 25px;
     color: #f7b8d3; /* rose */
 
-    padding: 0 16px;
+    padding: 0;
     margin: 7px 5px;
+
+    /* bouton carré 50×50 (barre 64 − 2×7 de marge) → glyphe 󰐥 centré */
+    min-width: 50px;
+    min-height: 50px;
 
     border-radius: 13px;
 
@@ -80,13 +84,15 @@ window#waybar {
 #taskbar button {
     background: transparent;
 
-    padding: 4px 10px;
+    /* icône 40px dans bouton carré 58×58 : padding symétrique (58−40)/2 = 9px
+       → icône centrée que waybar centre l'image ou la colle à gauche */
+    padding: 0 9px;
     margin: 3px 5px;
 
     border-radius: 13px;
 
     min-width: 58px;
-    min-height: 52px;
+    min-height: 58px;
 
     transition:
         background 150ms ease,

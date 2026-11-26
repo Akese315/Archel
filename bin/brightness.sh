@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# Contrôle la luminosité du rétroéclairage et affiche un OSD (hors waybar)
-# via `hyprctl notify`. Usage : brightness.sh up|down|set <valeur>|get
+# Contrôle la luminosité du rétroéclairage et affiche un OSD (hors waybar) :
+# notification mako (icône + barre de progression) si mako tourne,
+# sinon repli sur l'OSD interne Hyprland `hyprctl notify`.
+# Usage : brightness.sh up|down|set <valeur>|get
 DEV=$(ls /sys/class/backlight/ 2>/dev/null | head -1)
 BL="/sys/class/backlight/$DEV"
 MAX=$(cat "$BL/max_brightness" 2>/dev/null || cat "$BL/max" 2>/dev/null)
@@ -39,12 +41,30 @@ for i in $(seq 1 10); do
     if [ "$i" -le "$FILLED" ]; then BAR="${BAR}█"; else BAR="${BAR}░"; fi
 done
 
-COLOR="#a8d8ea"                       # sky
-[ "$PCT" -le 20 ] && COLOR="#f2a0a0"   # rouge pâle si très faible
+# OSD luminosité : notification mako avec barre de progression (hint
+# "value") remplacée en place à chaque appui (clé privée
+# x-canonical-private-synchronous) ; repli sur `hyprctl notify` si mako
+# n'est pas lancé.
+send_osd() { # $1=titre $2=corps $3=pct $4=urgence $5=timeout_ms
+    if pgrep -x mako >/dev/null 2>&1; then
+        notify-send -a "Luminosité" -i brightnesssettings \
+            -h int:value:"$3" -h string:x-canonical-private-synchronous:luminosite \
+            -u "$4" -t "$5" "$1" "$2"
+    else
+        local color="#a8d8ea"              # sky
+        [ "$3" -le 20 ] && color="#f2a0a0"  # rouge pâle si très faible
+        hyprctl notify 1 "$5" "$color" " $1  $2"
+    fi
+}
 
-hyprctl notify 1 1800 "$COLOR" " Luminosité  ${PCT}%  ${BAR}"
+send_osd "󰃟 Luminosité" "${PCT} %  ${BAR}" "$PCT" normal 1800
 
 if [ "$WRITE_OK" = "0" ] && [ "${1:-get}" != "get" ]; then
-    hyprctl notify 3 6000 "#f2a0a0" " Droits insuffisants — lance une fois : sudo bash ~/bin/setup-backlight.sh"
+    if pgrep -x mako >/dev/null 2>&1; then
+        notify-send -a "Luminosité" -i dialog-error -u critical -t 6000 \
+            "Droits insuffisants" "Lance une fois : sudo bash ~/bin/setup-backlight.sh"
+    else
+        hyprctl notify 3 6000 "#f2a0a0" " Droits insuffisants — lance une fois : sudo bash ~/bin/setup-backlight.sh"
+    fi
     exit 1
 fi
