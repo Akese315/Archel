@@ -97,6 +97,19 @@ $EDITOR ~/.config/hypr/modules/local.lua
 L’installateur remplace aussi les chemins `/home/axel` codés en dur par le home
 du compte courant, si celui-ci diffère.
 
+### Thunar
+
+Thunar est une application **GTK3** : son apparence ne vient donc pas d’un
+fichier `Thunar/`, mais de :
+
+- `config/gtk-3.0/gtk.css` — sélecteurs `.thunar` (fond, sélection, barre d’outils…) ;
+- `config/gtk-3.0/settings.ini` — thème GTK Catppuccin, icônes Papirus, police, curseur ;
+- `config/gtk-3.0/bookmarks` — favoris de la barre latérale.
+
+Ses préférences de vue (détails, colonnes, fichiers cachés) sont dans
+`config/xfce4/xfconf/xfce-perchannel-xml/thunar.xml`, et son action
+« Open Terminal Here » dans `config/Thunar/uca.xml`.
+
 ---
 
 ## Structure du dépôt
@@ -115,7 +128,9 @@ config/
 ├── rofi/              # lanceur (thème pastel)
 ├── wlogout/           # menu d’extinction
 ├── kitty/             # terminal
-├── gtk-3.0/ gtk-4.0/  # thème GTK
+├── gtk-3.0/ gtk-4.0/  # thème GTK (dont les accents Thunar) + favoris
+├── Thunar/            # actions personnalisées du gestionnaire de fichiers
+├── xfce4/             # préférences Thunar (vue, colonnes, fichiers cachés…)
 ├── sddm/              # greeter + thème `archel`
 └── x11/               # clavier AZERTY/QWERTY du greeter
 
@@ -175,7 +190,7 @@ git push
 - Ne jamais committer `~/.ssh`, `private.key`, `create_axel_key.sh`, ni de token.
 - Les fichiers générés ou propres à une machine sont ignorés par `.gitignore` :
   `config-active.json`, `.mode`, `.waybar-*.lock`, `modules/archel.lua`,
-  `modules/local.lua`, `__pycache__`, sauvegardes `*.bak`.
+  `modules/local.lua`, `__pycache__`, sauvegardes `*.bak`, `Thunar/accels.scm`.
 
 ---
 
