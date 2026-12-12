@@ -34,8 +34,11 @@ zed
 pipewire
 pipewire-pulse
 pipewire-alsa
+libpulse
+libnotify
 wireplumber
 playerctl
+networkmanager
 network-manager-applet
 nm-connection-editor
 power-profiles-daemon
@@ -47,6 +50,8 @@ python
 rsync
 git
 brightnessctl
+xdg-utils
+base-devel
 
 # --- Polices, icônes, thème ---
 papirus-icon-theme
