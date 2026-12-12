@@ -13,9 +13,17 @@ Rectangle {
     property color textColor: config.text || "#f8fafc"
     property real panelAlpha: parseFloat(config.panelAlpha || "0.58")
     property date now: new Date()
+    property bool loginPending: false
+    property int failCount: 0
+    // Layout affiché par le switch (suit keyboard.currentLayout + le clic)
+    property int shownLayout: keyboard.currentLayout
 
     function doLogin() {
+        if (loginPending)
+            return
         errorText.text = ""
+        loginPending = true
+        pendingWatchdog.restart()
         sddm.login(userField.text, passField.text, sessionBox.currentIndex)
     }
 
@@ -155,6 +163,7 @@ Rectangle {
             width: parent.width
             height: 46
             radius: 12
+            opacity: root.loginPending ? 0.55 : 1
             color: loginArea.pressed ? Qt.darker(root.accent, 1.3) : root.accent
 
             Text {
@@ -177,6 +186,69 @@ Rectangle {
             color: "#fca5a5"
             font.pixelSize: 14
             text: ""
+        }
+    }
+
+    // --- Switch clavier AZERTY / QWERTY (en bas à gauche) -------------
+    // SDDM 0.21 expose les groupes XKB du serveur X du greeter via
+    // l'objet `keyboard` (layouts / currentLayout / setCurrentLayout).
+    // Il faut deux layouts dans /etc/X11/xorg.conf.d (XkbLayout "fr,us").
+    Rectangle {
+        id: layoutSwitch
+        anchors.left: parent.left
+        anchors.bottom: parent.bottom
+        anchors.margins: 24
+        width: 150
+        height: 46
+        radius: 23
+        // Toujours visible si le backend clavier est actif ; grisé si un seul
+        // layout XKB (dans ce cas le clic ne peut rien basculer).
+        visible: keyboard.enabled
+        opacity: keyboard.layouts.length > 1 ? 1 : 0.45
+        color: layoutArea.pressed ? Qt.darker(root.accent, 1.25)
+                                  : Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.16)
+        border.width: 1
+        border.color: root.accent
+
+        function layoutLabel(idx) {
+            var l = keyboard.layouts.length > idx ? keyboard.layouts[idx] : null
+            if (!l)
+                return "?"
+            var s = (l.shortName || "").toLowerCase()
+            if (s === "fr")
+                return "AZERTY"
+            if (s === "us")
+                return "QWERTY"
+            return (l.shortName || "?").toUpperCase()
+        }
+
+        Row {
+            anchors.centerIn: parent
+            spacing: 9
+            Text {
+                text: "󰌌"   // nf-md-keyboard
+                font.family: "JetBrainsMono Nerd Font"
+                color: root.textColor
+                font.pixelSize: 19
+            }
+            Text {
+                text: layoutSwitch.layoutLabel(root.shownLayout)
+                color: root.textColor
+                font.pixelSize: 14
+                font.weight: Font.DemiBold
+            }
+        }
+        MouseArea {
+            id: layoutArea
+            anchors.fill: parent
+            hoverEnabled: true
+            onClicked: {
+                if (keyboard.layouts.length > 1) {
+                    var next = (root.shownLayout + 1) % keyboard.layouts.length
+                    root.shownLayout = next          // feedback immédiat du libellé
+                    keyboard.setCurrentLayout(next)  // bascule le groupe XKB
+                }
+            }
         }
     }
 
@@ -207,9 +279,55 @@ Rectangle {
     Connections {
         target: sddm
         function onLoginFailed() {
-            errorText.text = "Identifiant ou mot de passe incorrect"
+            root.failCount++
+            root.loginPending = false
+            pendingWatchdog.stop()
             passField.text = ""
+            errorText.color = "#fca5a5"
+            errorText.text = "Identifiant ou mot de passe incorrect"
             passField.forceActiveFocus()
+        }
+        function onLoginSucceeded() {
+            root.loginPending = false
+            pendingWatchdog.stop()
+            errorText.text = ""
+        }
+        // Messages d'info PAM transmis par le daemon. C'est par ce canal
+        // qu'arrive le verrouillage pam_faillock après plusieurs échecs :
+        // « Le compte est verrouillé... (10 minutes left to unlock) ».
+        // Sans ce handler, rien ne s'affiche quand le compte est bloqué.
+        function onInformationMessage(message) {
+            root.loginPending = false
+            pendingWatchdog.stop()
+            errorText.color = "#fcd34d"
+            errorText.text = message
+            passField.forceActiveFocus()
+        }
+    }
+
+    // Suit le layout réel (ex. bascule matérielle Alt+Maj via grp:alt_shift_toggle)
+    Connections {
+        target: keyboard
+        function onCurrentLayoutChanged() { root.shownLayout = keyboard.currentLayout }
+        function onLayoutsChanged() {
+            if (root.shownLayout >= keyboard.layouts.length)
+                root.shownLayout = keyboard.currentLayout
+        }
+    }
+
+    // Watchdog : quand le compte est verrouillé par pam_faillock,
+    // pam_authenticate peut ne jamais rendre la main et le daemon n'envoie
+    // alors aucun loginFailed -> on réactive l'interface au lieu de rester figé.
+    Timer {
+        id: pendingWatchdog
+        interval: 20000
+        onTriggered: {
+            if (root.loginPending) {
+                root.loginPending = false
+                errorText.color = "#fcd34d"
+                errorText.text = "Aucune réponse du système — compte peut-être verrouillé, réessayez plus tard"
+                passField.forceActiveFocus()
+            }
         }
     }
 

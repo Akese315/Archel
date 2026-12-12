@@ -1,0 +1,53 @@
+# ============================================================
+# Pastel — mako (daemon de notifications)
+# Même palette que waybar / rofi :
+#   fond #2E2B3F · texte #F4F1FB · atténué #A9A4C4
+#   lavande #C9B8F0 · rose #F7B8D3 · rouge pâle #F2A0A0
+# ============================================================
+
+font=JetBrainsMono Nerd Font 11
+anchor=top-right
+margin=14
+padding=16
+width=380
+border-size=2
+border-radius=14
+background-color=#2e2b3fe6
+text-color=#f4f1fb
+border-color=#c9b8f0
+progress-color=#f7b8d3
+max-icon-size=36
+default-timeout=5000
+icons=1
+
+# OSD luminosité (bin/brightness.sh) : en bas au centre, peu intrusif
+# (timeout court, la waybar se replie toute seule au bout de 8 s d'inactivité).
+# Liseré sky comme l'ancien hyprctl notify + jauge en remplissage pleine
+# hauteur, lavande sombre (#4b4470) pour rester lisible sous le texte blanc.
+[app-name=Luminosité]
+anchor=bottom-center
+border-color=#a8d8ea
+progress-color=#4b4470
+
+# OSD volume (bin/volume.sh) : pareil, liseré pêche #ffd6ba comme le
+# module pulseaudio de la waybar.
+[app-name=Volume]
+anchor=bottom-center
+border-color=#ffd6ba
+progress-color=#4b4470
+
+# OSD volume MUET (hint category=muted) : même app-name pour que le
+# remplacement en place marche au toggle ; jauge rouge pâle #f2a0a0 pour
+# signaler le mute — le niveau affiché reste le vrai niveau.
+# (section plus spécifique APRÈS la section de base : elle prend le dessus)
+[app-name=Volume category=muted]
+progress-color=#f2a0a0
+
+[urgency=low]
+text-color=#a9a4c4
+border-color=#4b466a
+
+[urgency=critical]
+background-color=#4a2b3fe8
+border-color=#f2a0a0
+default-timeout=10000

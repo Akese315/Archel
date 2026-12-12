@@ -1,0 +1,63 @@
+# Paquets officiels Arch Linux — environnement Archel (Hyprland)
+# Installés par : ./install.sh --packages
+# Ligne vide et commentaires ignorés.
+
+# --- Hyprland / Wayland ---
+hyprland
+hyprpaper
+hyprlock
+hypridle
+hyprshot
+hyprpolkitagent
+xdg-desktop-portal-hyprland
+xdg-desktop-portal-gtk
+qt6-wayland
+gtk3
+gtk4
+
+# --- Barre, notifications, lanceurs ---
+waybar
+mako
+rofi
+wofi
+wlogout
+
+# --- Terminal, fichiers, navigateur, éditeur ---
+kitty
+thunar
+thunar-archive-plugin
+thunar-volman
+firefox
+zed
+
+# --- Audio, réseau, énergie ---
+pipewire
+pipewire-pulse
+pipewire-alsa
+libpulse
+libnotify
+wireplumber
+playerctl
+networkmanager
+network-manager-applet
+nm-connection-editor
+power-profiles-daemon
+polkit
+
+# --- Outils utilisés par les scripts ---
+jq
+python
+rsync
+git
+brightnessctl
+xdg-utils
+base-devel
+
+# --- Polices, icônes, thème ---
+papirus-icon-theme
+noto-fonts
+noto-fonts-emoji
+ttf-jetbrains-mono-nerd
+
+# --- Connexion ---
+sddm

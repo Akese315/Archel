@@ -1,190 +1,203 @@
 /* ============================================================
-   Nebula — GTK3 (Thunar)
-   Fond #11131B, surface #1B202D, accent #31C8F0,
-   accent2 #8BE5FA, texte #EDF2FA / #929DB1, bord #30394A,
-   sélection #193E50, erreur #FF7F91.
+   Catppuccin Mocha — accents Thunar
+   Remplace l'ancien thème « Nebula » (sauvegardé).
+   Palette :
+     Base    #1e1e2e    Mantle #181825   Surface #313244
+     Overlay #45475a    Texte  #cdd6f4
+     Lavande #b4befe    Bleu   #89b4fa   Mauve  #cba6f7
+   Portée volontairement limitée à Thunar (.thunar) afin de ne
+   pas altérer les autres applications GTK3.
    ============================================================ */
 
 /* ---------- base ---------- */
-window.thunar {
-  background-color: #11131b;
-  color: #edf2fa;
+window.thunar,
+.thunar {
+  background-color: #1e1e2e;
+  color: #cdd6f4;
 }
 
-.thunar .view {
-  background-color: #11131b;
-  color: #edf2fa;
+.thunar .view,
+.thunar iconview,
+.thunar treeview.view {
+  background-color: #1e1e2e;
+  color: #cdd6f4;
 }
 
+/* ---------- sélection ---------- */
 .thunar .view:selected,
 .thunar iconview:selected,
-.thunar treeview:selected,
-.thunar text:selected {
-  background-color: #193e50;
-  color: #edf2fa;
-  border-left: 3px solid #31c8f0;
-}
-
+.thunar treeview.view:selected,
 .thunar row:selected {
-  background-color: #193e50;
-  color: #edf2fa;
-  border-left: 3px solid #31c8f0;
+  background-color: #313244;
+  color: #cdd6f4;
+  border-left: 3px solid #cba6f7;
 }
 
-/* ---------- headerbar / toolbar ---------- */
+.thunar .view:hover,
+.thunar iconview:hover,
+.thunar row:hover {
+  background-color: rgba(49, 50, 68, 0.55);
+}
+
+/* ---------- barre de titre / barre d'outils ---------- */
 .thunar headerbar,
 .thunar .titlebar {
-  background-color: #1b202d;
-  color: #edf2fa;
-  border-bottom: 1px solid #30394a;
-  padding: 6px;
+  background-color: #181825;
+  color: #cdd6f4;
+  border-bottom: 1px solid #313244;
+  box-shadow: none;
 }
 
 .thunar toolbar {
-  background-color: #1b202d;
-  border-bottom: 1px solid #30394a;
+  background-color: #181825;
+  border-bottom: 1px solid #313244;
 }
 
 .thunar headerbar button,
 .thunar toolbar button,
 .thunar toolbar togglebutton {
   background-color: transparent;
-  color: #edf2fa;
+  color: #cdd6f4;
   border: 1px solid transparent;
-  border-radius: 3px;
-  padding: 6px 8px;
+  border-radius: 6px;
+  padding: 5px 8px;
 }
 
 .thunar headerbar button:hover,
-.thunar toolbar button:hover {
-  background-color: #193e50;
-  color: #8be5fa;
-  border-color: rgba(139, 229, 250, 0.45);
+.thunar toolbar button:hover,
+.thunar toolbar togglebutton:hover {
+  background-color: #313244;
+  color: #b4befe;
+  border-color: #45475a;
 }
 
-/* path buttons (breadcrumb) */
+.thunar toolbar button:checked,
+.thunar toolbar togglebutton:checked {
+  background-color: #313244;
+  color: #cba6f7;
+  border-color: #cba6f7;
+}
+
+/* ---------- fil d'Ariane ---------- */
 .thunar .path-bar button,
 .thunar .header-bar button.path {
-  color: #edf2fa;
-  border-radius: 3px;
+  color: #cdd6f4;
+  border-radius: 6px;
 }
 
-.thunar .path-bar button:checked {
-  background-color: #193e50;
-  color: #8be5fa;
+.thunar .path-bar button:checked,
+.thunar .path-bar button:focus {
+  background-color: #313244;
+  color: #b4befe;
 }
 
-/* ---------- sidebar ---------- */
+/* ---------- panneau latéral ---------- */
 .thunar .sidebar,
 .thunar .sidebar .view,
 .thunar placessidebar,
 .thunar placessidebar list {
-  background-color: #1b202d;
-  color: #edf2fa;
+  background-color: #181825;
+  color: #cdd6f4;
 }
 
 .thunar .sidebar row:selected,
 .thunar placessidebar row:selected {
-  background-color: #193e50;
-  color: #edf2fa;
-  border-left: 3px solid #31c8f0;
+  background-color: #313244;
+  color: #cdd6f4;
+  border-left: 3px solid #cba6f7;
 }
 
-.thunar .sidebar row:hover {
-  background-color: rgba(25, 62, 80, 0.55);
+.thunar .sidebar row:hover,
+.thunar placessidebar row:hover {
+  background-color: rgba(49, 50, 68, 0.6);
 }
 
-/* ---------- tabs (notebook) ---------- */
+/* ---------- onglets ---------- */
 .thunar notebook {
-  background-color: #11131b;
+  background-color: #1e1e2e;
   border: none;
 }
 
 .thunar notebook header {
-  background-color: #1b202d;
-  border-bottom: 1px solid #30394a;
+  background-color: #181825;
+  border-bottom: 1px solid #313244;
 }
 
 .thunar notebook tab {
   background-color: transparent;
-  color: #929db1;
-  padding: 8px 16px;
+  color: #a6adc8;
+  padding: 7px 14px;
   border: none;
   border-bottom: 2px solid transparent;
 }
 
 .thunar notebook tab:checked {
-  background-color: #11131b;
-  color: #8be5fa;
-  border-bottom: 2px solid #31c8f0;
+  background-color: #1e1e2e;
+  color: #b4befe;
+  border-bottom: 2px solid #cba6f7;
 }
 
 .thunar notebook tab:hover:not(:checked) {
-  color: #edf2fa;
-}
-
-.thunar notebook tab button {
-  color: #929db1;
-  padding: 2px;
-  border-radius: 3px;
+  color: #cdd6f4;
 }
 
 .thunar notebook tab button:hover {
-  color: #ff7f91;
-  background-color: rgba(255, 127, 145, 0.15);
+  color: #f38ba8;
+  background-color: rgba(243, 139, 168, 0.15);
 }
 
-/* ---------- secondary text ---------- */
+/* ---------- textes secondaires / barre d'état ---------- */
 .thunar .sidebar label.dim-label,
 .thunar statusbar {
-  color: #929db1;
+  color: #a6adc8;
 }
 
 .thunar statusbar {
-  background-color: #1b202d;
-  border-top: 1px solid #30394a;
+  background-color: #181825;
+  border-top: 1px solid #313244;
   font-size: 0.9em;
 }
 
-/* ---------- entry / search ---------- */
+/* ---------- champ de recherche / chemin ---------- */
 .thunar entry {
-  background-color: #1b202d;
-  color: #8be5fa;
-  border: 1px solid #30394a;
-  border-radius: 3px;
-  padding: 6px 10px;
+  background-color: #181825;
+  color: #cdd6f4;
+  border: 1px solid #45475a;
+  border-radius: 6px;
+  padding: 5px 9px;
 }
 
 .thunar entry:focus {
-  border-color: #8be5fa;
+  border-color: #89b4fa;
+  box-shadow: 0 0 0 2px rgba(137, 180, 250, 0.25);
 }
 
-/* ---------- scrollbars ---------- */
+/* ---------- barres de défilement ---------- */
 .thunar scrollbar slider {
-  background-color: #30394a;
-  border-radius: 2px;
+  background-color: #45475a;
+  border-radius: 3px;
   min-width: 6px;
   min-height: 6px;
 }
 
 .thunar scrollbar slider:hover {
-  background-color: #31c8f0;
+  background-color: #cba6f7;
 }
 
-/* ---------- menus / tooltips ---------- */
+/* ---------- menus / infobulles ---------- */
 .thunar menu,
 .thunar .menu {
-  background-color: #1b202d;
-  border: 1px solid #30394a;
+  background-color: #181825;
+  border: 1px solid #313244;
 }
 
 .thunar menuitem:hover {
-  background-color: #193e50;
-  color: #8be5fa;
+  background-color: #313244;
+  color: #b4befe;
 }
 
 .thunar tooltip {
-  background-color: #11131b;
-  color: #edf2fa;
-  border: 1px solid rgba(49, 200, 240, 0.45);
+  background-color: #1e1e2e;
+  color: #cdd6f4;
+  border: 1px solid #45475a;
 }

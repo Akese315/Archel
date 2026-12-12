@@ -1,175 +1,188 @@
 # Archel
 
-Configuration personnelle d’un environnement Arch Linux basé sur Hyprland, avec un thème SDDM assorti.
+Configuration personnelle d’un environnement **Arch Linux + Hyprland**, pensée
+pour être déployée en une commande sur une nouvelle machine (portable ou tour de
+bureau) : Hyprland modulaire en Lua, Waybar, notifications Mako, lanceur Rofi,
+terminal Kitty, thème GTK, greeter SDDM assorti.
 
-Le dépôt contient :
+Palette « pastel » partagée entre les composants : rose, pêche, menthe, ciel,
+lavande et beurre.
 
-- une configuration Hyprland modulaire en Lua ;
-- un thème SDDM nommé `archel` ;
-- un profil Archiso complet (`archiso/`) qui construit une image ISO live
-  d'Archel, installable avec `install-os-config.sh` ;
-- des scripts pour préparer un système installé depuis un environnement live Arch ;
-- un script pour copier la configuration dans l’arborescence `airootfs` d’un projet Archiso.
-
-## Structure
-
-```text
-config/
-├── hypr/
-│   ├── hyprland.lua
-│   ├── hyprlock.conf
-│   ├── hyprpaper.conf
-│   ├── modules/       # Programmes, raccourcis, apparence, écrans, règles...
-│   └── wallpapers/
-├── waybar/            # barre d'état
-├── rofi/  wlogout/    # lanceur et menu de session
-├── kitty/             # terminal
-├── zed/  Thunar/  gtk-3.0/
-└── sddm/
-    ├── sddm.conf.d/   # Configuration du greeter SDDM
-    └── themes/archel/ # Thème SDDM et ses fonds d’écran
-
-applications/          # entrées de menu (.desktop) personnelles
-link-config.sh         # importe / lie ces configurations avec ~/.config
-
-archiso/
-├── build.sh           # construit l'ISO Archel (mkarchiso)
-└── profile/           # profil Archiso (airootfs, paquets, démarrage)
-```
+---
 
 ## Prérequis
 
-Pour utiliser la configuration :
+- Une installation **Arch Linux** à jour, en UEFI (ou une machine existante) ;
+- un utilisateur **non root** avec `sudo` ;
+- une connexion internet (paquets + clone) ;
+- `git` et `rsync` (`sudo pacman -S git rsync`).
 
-- une installation Arch Linux démarrée en UEFI ;
-- Hyprland, SDDM et NetworkManager installés ;
-- les programmes utilisés par la configuration : Kitty, Dolphin, Firefox, Waybar,
-  `nm-applet`, Hyprpaper, Hyprlock et un lanceur comme Rofi ou Wofi ;
-- `rsync`, `genfstab`, `arch-chroot`, `grub-install` et `grub-mkconfig` pour le
-  script d’installation du système.
+Rien d’autre n’est nécessaire : `install.sh` installe le reste.
 
-Les commandes et paquets exacts peuvent dépendre de l’image Archiso utilisée.
+---
 
-## Configurations versionnées et liens
-
-Seule une partie de `~/.config` est versionnée — la configuration déclarative,
-pas les profils d'application ni les secrets :
-
-| Versionné | Exclu (et pourquoi) |
-| --- | --- |
-| `hypr`, `waybar`, `rofi`, `kitty`, `wlogout`, `zed`, `Thunar`, `gtk-3.0` | `mozilla` (profil navigateur, 442 Mo) |
-| `applications/*.desktop` (lanceurs perso) | `netbird` (tokens, profil) |
-| `config/sddm` (thème + greeter) | `opencode` (état, auth, skills) |
-
-`link-config.sh` gère les deux sens :
+## Installation rapide sur une nouvelle machine
 
 ```bash
-./link-config.sh            # sauvegarde puis lie ~/.config/<app> -> config/<app>
-./link-config.sh  --theme   # idem + thème SDDM et /etc/sddm.conf.d (sudo)
-./link-config.sh  status    # état des liens
-./link-config.sh  import    # importe la config du système vers le dépôt
-./link-config.sh  unlink    # retire les liens et restaure les sauvegardes
+# 1. Récupérer le dépôt (public, aucun compte requis)
+git clone https://github.com/Akese315/Archel.git ~/Projects/Archel
+cd ~/Projects/Archel
+
+# 2. Vérifier ce qui sera fait
+./install.sh --all --dry-run
+
+# 3. Installer (paquets + config utilisateur + config système)
+./install.sh --all --enable-sddm
+
+# 4. Se déconnecter / reconnecter
 ```
 
-Après `link`, modifier `~/.config/hypr` revient à modifier le dépôt : un
-`git diff` montre directement les changements de configuration.
+> Si `./install.sh` répond « Permission denied » (clé USB, archive…), lance
+> `bash install.sh --all`.
 
-**On lie des dossiers, jamais des fichiers.** L'outil `archel` réécrit ses
-fichiers via `tmp` + `rename` (`crates/archel-core/src/hyprland/mod.rs`) : un
-lien de fichier serait remplacé par un fichier ordinaire, alors qu'un lien de
-dossier continue de fonctionner. Ses sauvegardes `*.bak-*` (5 par fichier au
-plus) sont ignorées par git.
+`--all` enchaîne trois phases :
 
-L'ISO, elle, embarque de **vraies copies** (`build.sh` parcourt `config/*/` et
-les copie dans `/etc/skel/.config`) : elle ne dépend d'aucun chemin du dépôt.
-Les `applications/*.desktop` ne sont pas injectées dans l'ISO (elles pointent
-vers des AppImage de `~/Applications`).
+1. **Paquets** — `pacman` avec `packages/pacman.txt`, puis les paquets AUR de
+   `packages/aur.txt` si `yay` est présent ;
+2. **Utilisateur** — copie de `config/*` vers `~/.config` et de `bin/*` vers
+   `~/bin`, avec sauvegarde horodatée dans `~/.config-backup-AAAAMMJJ-HHMMSS/` ;
+3. **Système** — thème SDDM, `sddm.conf.d`, clavier X11 du greeter (via `sudo`).
 
-## Image ISO Archiso
+### Options de `install.sh`
 
-Le dépôt contient un profil Archiso complet dans `archiso/` :
+| Commande | Effet |
+|---|---|
+| `./install.sh` | Config utilisateur seulement (sans sudo) |
+| `./install.sh --user` | Identique |
+| `./install.sh --packages` | Paquets pacman/AUR uniquement |
+| `./install.sh --system` | SDDM + clavier X11 (sudo) |
+| `./install.sh --all` | Les trois phases |
+| `./install.sh --enable-sddm` | Active SDDM au démarrage |
+| `./install.sh --dry-run` | Simulation : affiche les actions sans les faire |
+| `./install.sh -y` | Ne pose pas de question |
+
+### Après l’installation
+
+```bash
+hyprctl reload                     # ou déconnexion / reconnexion
+pkill waybar && ~/.config/waybar/waybar-dynamic.sh &
+```
+
+Vérifications utiles :
+
+- la barre Waybar apparaît en bas ;
+- les notifications s’affichent (`notify-send test`) ;
+- le son et la luminosité répondent aux touches `XF86…` ;
+- SDDM affiche le thème `archel` au prochain redémarrage.
+
+---
+
+## Spécificités de chaque machine
+
+Deux fichiers ne sont **jamais écrasés** par l’installateur :
+
+| Fichier | Rôle |
+|---|---|
+| `~/.config/hypr/modules/local.lua` | surcharges locales (écrans, tactile…) |
+| `~/.config/hypr/modules/archel.lua` | bloc généré par l’application `archel` |
+
+Un modèle est fourni pour les écrans :
+
+```bash
+cp ~/.config/hypr/modules/local.lua.example ~/.config/hypr/modules/local.lua
+hyprctl monitors                 # relever les noms (DP-1, HDMI-A-1…)
+$EDITOR ~/.config/hypr/modules/local.lua
+```
+
+L’installateur remplace aussi les chemins `/home/axel` codés en dur par le home
+du compte courant, si celui-ci diffère.
+
+---
+
+## Structure du dépôt
 
 ```text
-archiso/
-├── build.sh          # construit l'ISO avec mkarchiso
-└── profile/          # profil Archiso
-    ├── profiledef.sh     # nom, label, bootmodes, permissions
-    ├── packages.x86_64   # paquets officiels uniquement (aucun AUR)
-    ├── pacman.conf
-    ├── bootstrap_packages
-    ├── airootfs/         # utilisateur live, SDDM, NetworkManager, motd…
-    ├── efiboot/  grub/  syslinux/
+config/
+├── hypr/              # Hyprland modulaire en Lua
+│   ├── hyprland.lua
+│   ├── hyprlock.conf  # écran de verrouillage
+│   ├── hypridle.conf  # repli OLED de la Waybar
+│   ├── hyprpaper.conf # fond d’écran
+│   ├── modules/       # programmes, raccourcis, apparence, écrans, règles…
+│   └── wallpapers/
+├── waybar/            # config + style + scripts (repli OLED, widget média)
+├── mako/              # daemon de notifications
+├── rofi/              # lanceur (thème pastel)
+├── wlogout/           # menu d’extinction
+├── kitty/             # terminal
+├── gtk-3.0/ gtk-4.0/  # thème GTK
+├── sddm/              # greeter + thème `archel`
+└── x11/               # clavier AZERTY/QWERTY du greeter
+
+bin/                   # luminosité, volume, powermenu, Spotify
+packages/              # listes pacman.txt et aur.txt
+extras/                # scripts optionnels, widget média, service llama
+install.sh             # déploiement sur une machine installée
+install-sddm-config.sh # déploiement dans une arborescence Archiso
+install-os-config.sh   # installation du système depuis un live Arch
 ```
 
-L'image produite est un Arch Linux live complet :
+---
 
-- Hyprland, SDDM (thème `archel`), Waybar, Kitty, Dolphin, Firefox,
-  Rofi/Wofi, Zed, NetworkManager (avec Bluetooth via `bluez`/`bluez-utils`),
-  PipeWire, Papirus, polices Noto et JetBrains Mono ;
-- les outils d'installation et de secours de l'ISO Arch (parted, gdisk,
-  rsync, arch-install-scripts, grub, efibootmgr…) ;
-- l'utilisateur du live est créé pendant la construction par
-  `airootfs/etc/pacman.d/hooks/zz-archel-create-user.hook` ;
-- au démarrage : SDDM en autologin sur tty1 (session Hyprland), console root
-  de secours sur tty2 ;
-- `archel-install-os` est embarqué dans `/usr/local/bin` : c'est une copie de
-  `install-os-config.sh` prête à l'emploi sur le live ;
-- le thème GRUB (`~/Programmation/grub-theme`, « scifi » par défaut) est embarqué
-  dans `/usr/share/archel/grub-theme` et installé sur le disque par
-  `archel-install-os`. Le menu de l'ISO, lui, reste systemd-boot (UEFI) et
-  syslinux (BIOS).
+## Mise à jour
 
-### Construire l'ISO
-
-Prérequis : le paquet `archiso` (`sudo pacman -S archiso`) et environ
-15 Gio d'espace libre pour le dossier de travail.
+### Du dépôt vers la machine
 
 ```bash
-./archiso/build.sh
-# ISO générée dans archiso/out/
+cd ~/Projects/Archel
+git pull
+./install.sh --user --dry-run
+./install.sh --user
 ```
 
-Le script copie le profil dans un dossier de travail, y injecte `config/hypr`,
-le thème SDDM et `install-os-config.sh`, puis lance `mkarchiso` (via sudo).
+### De la machine vers le dépôt
 
-Variables d'environnement facultatives :
-
-| Variable | Défaut | Rôle |
-| --- | --- | --- |
-| `ARCHEL_USER` | `axel` | utilisateur du système live |
-| `ARCHEL_PASSWORD` | `archel` | mot de passe du live |
-| `ARCHEL_OUT` | `archiso/out` | dossier de sortie de l'ISO |
-| `ARCHEL_WORK` | `/var/tmp/archel-archiso-work` | dossier de travail |
-| `ARCHEL_GRUB_THEME` | `~/Programmation/grub-theme` | dépôt du thème GRUB embarqué |
-| `ARCHEL_GRUB_THEME_NAME` | `scifi` | nom du thème installé sur le disque |
-
-Exemple : `ARCHEL_USER=axel ARCHEL_PASSWORD=monmotdepasse ./archiso/build.sh`
-
-### Tester et graver
-
-Pour le test dans une VM, `run_archiso` a besoin de `qemu-desktop` : il fournit
-`qemu-system-x86_64`, le module d'affichage SDL utilisé par défaut et les
-firmware UEFI `edk2-ovmf` (référencés par `run_archiso -u`). `qemu-base` seul ne
-suffit pas : il n'embarque ni interface graphique SDL/GTK ni audio PulseAudio.
+Après avoir modifié un fichier dans `~/.config`, copie-le dans le dépôt :
 
 ```bash
-sudo pacman -S --needed qemu-desktop   # archiso doit déjà être installé
-
-# QEMU, démarrage UEFI
-sudo run_archiso -u -i archiso/out/archel-*.iso
-
-# clé USB (remplacer sdX par le bon périphérique !)
-sudo dd if=archiso/out/archel-*.iso of=/dev/sdX bs=4M status=progress oflag=sync
+cd ~/Projects/Archel
+cp ~/.config/waybar/config config/waybar/config
+git add -A
+git commit -m "waybar: …"
+git push
 ```
 
-Depuis le live : partitionner (`cfdisk`, `parted`…), monter la racine sur
-`/mnt` et l'ESP sur `/mnt/boot/efi`, puis lancer `sudo archel-install-os`
-(voir la section suivante).
+---
 
-### Installation dans un projet Archiso existant
+## Dépannage
 
-`install-sddm-config.sh` reste utilisable pour copier la configuration dans une
-arborescence Archiso contenant `airootfs` :
+| Problème | Solution |
+|---|---|
+| `Permission denied` sur `install.sh` | `bash install.sh --all` |
+| Waybar ne démarre pas | `pkill waybar ; ~/.config/waybar/waybar-dynamic.sh` puis lire la sortie |
+| Les clics Waybar CPU/RAM/réseau ne font rien | installer l’app `archel` (voir `extras/README.md`) |
+| `yay` absent | installer `yay` (`extras/scripts/install-yay-spotify.sh`) ou les paquets AUR manuellement |
+| SDDM n’apparaît pas au boot | `sudo systemctl enable sddm` (option `--enable-sddm`) |
+| Un autre gestionnaire de session est actif | le désactiver avant d’activer SDDM |
+| Écrans mal placés sur la tour | éditer `~/.config/hypr/modules/local.lua` |
+| Pas de réseau après installation | `sudo systemctl enable --now NetworkManager` |
+
+---
+
+## Sécurité et dépôt public
+
+- Le dépôt est **public** : il contient la configuration, pas de secrets.
+- Ne jamais committer `~/.ssh`, `private.key`, `create_axel_key.sh`, ni de token.
+- Les fichiers générés ou propres à une machine sont ignorés par `.gitignore` :
+  `config-active.json`, `.mode`, `.waybar-*.lock`, `modules/archel.lua`,
+  `modules/local.lua`, `__pycache__`, sauvegardes `*.bak`.
+
+---
+
+## Archiso et installation système
+
+`install-sddm-config.sh` copie `config/hypr`, `config/x11`, la configuration SDDM
+et le thème dans une arborescence `airootfs` :
 
 ```text
 projet-archiso/
@@ -177,108 +190,32 @@ projet-archiso/
 └── Archel/
 ```
 
-Depuis le dossier `Archel` :
-
 ```bash
-chmod +x install-sddm-config.sh
 ./install-sddm-config.sh
 ```
 
-Le script copie ensuite :
-
-- `config/hypr` vers `airootfs/etc/skel/.config/hypr` ;
-- le thème SDDM vers `airootfs/usr/share/sddm/themes/archel` ;
-- la configuration SDDM vers `airootfs/etc/sddm.conf.d`.
-
-Après cette étape, reconstruisez votre image Archiso avec votre outil habituel.
-
-## Installation sur un système monté
-
 `install-os-config.sh` transforme un système Arch préparé sur `/mnt` en
-installation démarrable. Depuis un environnement live Arch, montez d’abord la
-partition racine et la partition EFI :
+installation démarrable (rsync, fstab, mkinitcpio, GRUB UEFI, os-prober) :
 
 ```bash
 mount /dev/sdX2 /mnt
 mkdir -p /mnt/boot/efi
 mount /dev/sdX1 /mnt/boot/efi
-```
-
-Puis exécutez le script depuis le live :
-
-```bash
-chmod +x install-os-config.sh
 sudo ./install-os-config.sh
 ```
 
-Le script doit être lancé en root et vérifie que `/mnt` et `/mnt/boot/efi`
-sont montés. Il :
+Journal complet : `/var/log/install.log`.
 
-1. copie le système live vers `/mnt` avec `rsync` ;
-2. nettoie les artefacts du live : autologin SDDM et root/tty2, `journald`
-   volatil, veille désactivée, services `choose-mirror`, `pacman-init`,
-   Hyper-V/VirtualBox/VMware, `livecd-*`, `cloud-init`, clés SSH, `machine-id`
-   et caches des utilisateurs ;
-3. configure la locale `fr_FR.UTF-8` (`locale-gen`) et le fuseau horaire
-   `Europe/Paris` avec l'horloge matérielle en UTC ;
-4. configure les comptes : `root` verrouillé (administration par `sudo`) et
-   mot de passe de l'utilisateur demandé (ou via `ARCHEL_TARGET_PASSWORD`) ;
-5. génère `/etc/fstab` ;
-6. remplace le preset `mkinitcpio` Archiso ;
-7. active SDDM, NetworkManager et Bluetooth ;
-8. copie le noyau depuis `/mnt/usr/lib/modules/*/vmlinuz` vers
-   `/mnt/boot/vmlinuz-linux`, puis génère les initramfs ;
-9. installe GRUB en mode UEFI ;
-10. copie le thème GRUB embarqué (`/usr/share/archel/grub-theme`) et règle
-    `GRUB_THEME` ;
-11. active la détection des systèmes Windows avec `os-prober` ;
-12. génère la configuration GRUB.
+---
 
-Le live reste en `C.UTF-8`/UTC ; seuls les systèmes installés reçoivent
-`fr_FR.UTF-8` et `Europe/Paris`.
+## Extras
 
-L'utilisateur installé est celui du live (UID 1000, `axel` par défaut) et son
-mot de passe est demandé à l'installation :
+Voir [`extras/README.md`](extras/README.md) : Archel-settings, correctifs
+GRUB/polkit, droits J-Link/ST-Link, Discord/Steam/Spotify, widget média Waybar,
+service llama.cpp.
 
-```bash
-sudo ./install-os-config.sh
-# ou, sans interaction :
-sudo ARCHEL_TARGET_PASSWORD='...' ./install-os-config.sh
-```
-
-Si la copie doit être faite manuellement avant l’exécution de `mkinitcpio` :
-
-```bash
-cp /mnt/usr/lib/modules/*/vmlinuz /mnt/boot/vmlinuz-linux
-```
-
-Un journal complet est écrit dans `/var/log/install.log`. Une fois l’installation
-terminée :
-
-```bash
-umount -R /mnt
-poweroff
-```
-
-Retirez ensuite le support live avant de redémarrer.
-
-## Personnalisation
-
-Les programmes lancés par défaut sont définis dans
-`config/hypr/modules/programs.lua`. Les services démarrés avec Hyprland sont
-définis dans `config/hypr/modules/autostart.lua`.
-
-Les écrans, raccourcis, règles, entrées et apparences sont séparés dans les
-autres modules du dossier `config/hypr/modules`. Le fond et les couleurs du
-thème SDDM sont configurés dans `config/sddm/themes/archel/theme.conf`.
-
-## Attention
-
-Les scripts modifient ou remplacent des fichiers du système cible, notamment
-`/etc/fstab`, le preset `mkinitcpio`, la configuration GRUB et les fichiers de
-configuration copiés dans `airootfs`. Vérifiez les périphériques `/dev/sdX1` et
-`/dev/sdX2` avant toute exécution.
+---
 
 ## Licence
 
-Le thème SDDM indique une licence GPL-3.0-or-later.
+Le thème SDDM indique une licence **GPL-3.0-or-later**.

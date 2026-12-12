@@ -40,3 +40,19 @@ hl.config({
 -- Smooth, slightly bouncy curves fitting a soft aesthetic
 hl.curve("pastel", { type = "bezier", points = { { 0.25, 0.1 }, { 0.3, 1 } } })
 hl.curve("pastel_out", { type = "bezier", points = { { 0.4, 0 }, { 0.6, 1 } } })
+
+-- Waybar (layer shell) : le repli/réaffichage (SIGUSR1/SIGUSR2 natifs waybar)
+-- glisse la barre vers le bas / la fait remonter, au lieu de couper net.
+hl.animation({ leaf = "layers",         enabled = true, speed = 3, bezier = "pastel",     style = "slide" })
+hl.animation({ leaf = "layersIn",       enabled = true, speed = 2, bezier = "pastel_out", style = "slide" })
+hl.animation({ leaf = "layersOut",      enabled = true, speed = 2, bezier = "pastel",     style = "slide" })
+hl.animation({ leaf = "fadeLayersIn",   enabled = true, speed = 2, bezier = "pastel_out" })
+hl.animation({ leaf = "fadeLayersOut",  enabled = true, speed = 2, bezier = "pastel" })
+
+-- Workspaces en slide. La direction est forcée à chaque appui par les binds
+-- CTRL+ALT+flèches (keybinds.lua) via le 2e argument du style ("slide left" /
+-- "slide right") : sinon, avec le wrap 1->9, Hyprland déduit la direction du
+-- delta des IDs (+8) et le slide partait dans le mauvais sens.
+hl.animation({ leaf = "workspaces",    enabled = true, speed = 2,   bezier = "pastel",     style = "slide" })
+hl.animation({ leaf = "workspacesIn",  enabled = true, speed = 1.8, bezier = "pastel_out", style = "slide" })
+hl.animation({ leaf = "workspacesOut", enabled = true, speed = 2,   bezier = "pastel",     style = "slide" })

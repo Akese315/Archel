@@ -1,7 +1,19 @@
-# Sauvegardes générées par archel / link-config.sh
+# Fichiers générés à l'exécution (ne pas versionner)
+**/config-active.json
+**/.mode
+**/.waybar-hidden
+**/.waybar-dynamic.lock
+**/__pycache__/
+config/hypr/modules/archel.lua
+config/hypr/modules/local.lua
+
+# Sauvegardes et fichiers temporaires
 *.bak
 *.bak-*
 *.save
+*.swp
+*.tmp
+.DS_Store
 
 # Sorties de archiso/build.sh
 archiso/out/

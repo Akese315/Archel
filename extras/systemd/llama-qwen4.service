@@ -1,0 +1,31 @@
+[Unit]
+Description=llama.cpp server - Qwen4 35B A3B (local, 127.0.0.1:8080)
+Documentation=https://github.com/ggml-org/llama.cpp
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/llama-server \
+    --model /home/axel/modeles/Qwen4-35B-A3B-GGUF/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf \
+    --alias qwen4-35b-a3b \
+    --host 127.0.0.1 \
+    --port 8080 \
+    --ctx-size 32768 \
+    --threads 8 \
+    --load-mode mmap \
+    --lazy-mode auto \
+    --n-gpu-layers 0 \
+    --jinja \
+    --flash-attn auto
+# Modèle spécial : ~22 Gio de poids denses + une table n-gram PLE
+# (per_layer_token_embd, 10,7 Gio) lue par lignes à la demande depuis le SSD.
+# --lazy-mode auto active ce mode pour les tenseurs > 4 Gio (il exige mmap).
+# NE PAS utiliser --load-mode none/mlock/dio ni -ngl > 0 : cela forcerait
+# la table PLE en RAM/VRAM et casserait tout l'intérêt.
+Nice=5
+Restart=on-failure
+RestartSec=10
+StartLimitBurst=3
+
+[Install]
+WantedBy=default.target
