@@ -109,7 +109,7 @@ install_user() {
 
     run mkdir -p "$TARGET_HOME/.config" "$TARGET_HOME/bin" "$TARGET_HOME/Images/Screenshots"
 
-    local dirs=(hypr waybar mako rofi wlogout kitty gtk-3.0 gtk-4.0)
+    local dirs=(hypr waybar mako rofi wlogout kitty gtk-3.0 gtk-4.0 Thunar xfce4)
     local d
     for d in "${dirs[@]}"; do
         [[ -d "$REPO_ROOT/config/$d" ]] || continue
@@ -147,6 +147,10 @@ install_user() {
                 "$TARGET_HOME/.config/rofi" \
                 "$TARGET_HOME/.config/wlogout" \
                 "$TARGET_HOME/.config/kitty" \
+                "$TARGET_HOME/.config/gtk-3.0" \
+                "$TARGET_HOME/.config/gtk-4.0" \
+                "$TARGET_HOME/.config/Thunar" \
+                "$TARGET_HOME/.config/xfce4" \
                 "$TARGET_HOME/bin" 2>/dev/null || true
         )
         if ((${#files[@]})); then

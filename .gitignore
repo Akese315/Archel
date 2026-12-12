@@ -6,6 +6,7 @@
 **/__pycache__/
 config/hypr/modules/archel.lua
 config/hypr/modules/local.lua
+**/Thunar/accels.scm
 
 # Sauvegardes et fichiers temporaires
 *.bak
