@@ -1,128 +1,168 @@
 {
-    "position": "bottom",
-    "height": 64,
-    "spacing": 8,
-
-    "mode": "dock",
-    "on-sigusr1": "hide",
-    "on-sigusr2": "show",
-
-    "modules-left": [
-        "custom/launcher"
+  "position": "bottom",
+  "height": 48,
+  "spacing": 8,
+  "mode": "dock",
+  "modules-left": [
+    "custom/launcher",
+    "custom/media-prev",
+    "custom/media-info",
+    "custom/media-toggle",
+    "custom/media-next",
+    "custom/media-source"
+  ],
+  "modules-right": [
+    "cpu",
+    "memory",
+    "network",
+    "pulseaudio",
+    "battery",
+    "clock"
+  ],
+  "custom/launcher": {
+    "format": "󰐥",
+    "tooltip": false,
+    "on-click": "/home/axel/bin/powermenu.sh",
+    "on-click-right": "wofi --show drun",
+    "icon": false,
+    "image-path": "/home/axel/.config/waybar/transparent.png",
+    "icon-spacing": 0,
+    "icon-size": 1
+  },
+  "wlr/taskbar": {
+    "format": "{icon}",
+    "icon-size": 34,
+    "tooltip-format": "{title}",
+    "on-click": "activate",
+    "on-click-middle": "close",
+    "ignore-list": [
+      "waybar"
+    ]
+  },
+  "cpu": {
+    "interval": 2,
+    "format": "󰻠  {usage}%",
+    "format-alt": "󰻠  {load}",
+    "tooltip": true,
+    "tooltip-format": "CPU\nUsage: {usage}%\nLoad: {load}",
+    "on-click": "archel settings"
+  },
+  "memory": {
+    "interval": 2,
+    "format": "󰍛  {percentage}%",
+    "tooltip": true,
+    "tooltip-format": "RAM\nUsed: {used:0.1f} GiB\nAvailable: {avail:0.1f} GiB",
+    "on-click": "archel settings"
+  },
+  "network": {
+    "interval": 3,
+    "format-wifi": "󰖩  {essid}",
+    "format-ethernet": "󰈀  {ipaddr}",
+    "format-disconnected": "󰖪  Offline",
+    "tooltip-format-wifi": "Wi-Fi\n{essid}\nSignal: {signalStrength}%\nIP: {ipaddr}",
+    "tooltip-format-ethernet": "Ethernet\n{ifname}\nIP: {ipaddr}",
+    "tooltip-format-disconnected": "No network connection",
+    "on-click": "archel settings",
+    "max-length": 12
+  },
+  "pulseaudio": {
+    "format": "{icon}  {volume}%",
+    "format-muted": "󰝟  Muted",
+    "format-icons": {
+      "default": [
+        "󰕿",
+        "󰖀",
+        "󰕾"
+      ]
+    },
+    "tooltip-format": "Volume: {volume}%\nDevice: {desc}",
+    "on-click": "archel settings",
+    "on-click-right": "pactl set-sink-mute @DEFAULT_SINK@ toggle",
+    "on-scroll-up": "pactl set-sink-volume @DEFAULT_SINK@ +5%",
+    "on-scroll-down": "pactl set-sink-volume @DEFAULT_SINK@ -5%"
+  },
+  "battery": {
+    "bat": "BAT0",
+    "interval": 10,
+    "states": {
+      "warning": 30,
+      "critical": 15
+    },
+    "format": "{icon}  {capacity}%",
+    "format-charging": "󰂄  {capacity}%",
+    "format-plugged": "󰂄  {capacity}%",
+    "format-full": "󰁹  {capacity}%",
+    "format-icons": [
+      "󰁺",
+      "󰁻",
+      "󰁼",
+      "󰁽",
+      "󰁾",
+      "󰁿",
+      "󰂀",
+      "󰂁",
+      "󰂂",
+      "󰂃"
     ],
-
-    "modules-center": [
-        "wlr/taskbar"
-    ],
-
-    "modules-right": [
-        "cpu",
-        "memory",
-        "network",
-        "pulseaudio",
-        "battery",
-        "clock"
-    ],
-
-    "custom/launcher": {
-        "format": "󰐥",
-        "tooltip": false,
-        "on-click": "/home/axel/bin/powermenu.sh",
-        "on-click-right": "wofi --show drun"
-    },
-
-    "wlr/taskbar": {
-        "format": "{icon}",
-        "icon-size": 40,
-        "tooltip-format": "{title}",
-        "on-click": "activate",
-        "on-click-middle": "close",
-        "ignore-list": [
-            "waybar"
-        ]
-    },
-
-    "cpu": {
-        "interval": 2,
-        "format": "󰻠  {usage}%",
-        "format-alt": "󰻠  {load}",
-        "tooltip": true,
-        "tooltip-format": "CPU\nUsage: {usage}%\nLoad: {load}",
-        "on-click": "archel settings"
-    },
-
-    "memory": {
-        "interval": 2,
-        "format": "󰍛  {percentage}%",
-        "tooltip": true,
-        "tooltip-format": "RAM\nUsed: {used:0.1f} GiB\nAvailable: {avail:0.1f} GiB",
-        "on-click": "archel settings"
-    },
-
-    "network": {
-        "interval": 3,
-
-        "format-wifi": "󰖩  {essid}",
-        "format-ethernet": "󰈀  {ipaddr}",
-        "format-disconnected": "󰖪  Offline",
-
-        "tooltip-format-wifi": "Wi-Fi\n{essid}\nSignal: {signalStrength}%\nIP: {ipaddr}",
-        "tooltip-format-ethernet": "Ethernet\n{ifname}\nIP: {ipaddr}",
-        "tooltip-format-disconnected": "No network connection",
-
-        "on-click": "archel settings"
-    },
-
-    "pulseaudio": {
-        "format": "{icon}  {volume}%",
-        "format-muted": "󰝟  Muted",
-
-        "format-icons": {
-            "default": [
-                "󰕿",
-                "󰖀",
-                "󰕾"
-            ]
-        },
-
-        "tooltip-format": "Volume: {volume}%\nDevice: {desc}",
-
-        "on-click": "archel settings",
-        "on-click-right": "pactl set-sink-mute @DEFAULT_SINK@ toggle",
-        "on-scroll-up": "pactl set-sink-volume @DEFAULT_SINK@ +5%",
-        "on-scroll-down": "pactl set-sink-volume @DEFAULT_SINK@ -5%"
-    },
-
-    "battery": {
-        "bat": "BAT0",
-        "interval": 10,
-        "states": {
-            "warning": 30,
-            "critical": 15
-        },
-        "format": "{icon}  {capacity}%",
-        "format-charging": "󰂄  {capacity}%",
-        "format-plugged": "󰂄  {capacity}%",
-        "format-full": "󰁹  {capacity}%",
-        "format-icons": [
-            "󰁺",
-            "󰁻",
-            "󰁼",
-            "󰁽",
-            "󰁾",
-            "󰁿",
-            "󰂀",
-            "󰂁",
-            "󰂂",
-            "󰂃"
-        ],
-        "tooltip-format": "Batterie : {capacity}%\nAutonomie : {time}\nCycles : {cycles}",
-        "on-click": "archel settings"
-    },
-
-    "clock": {
-        "interval": 1,
-        "format": "󰥔 {:%H:%M}",
-        "tooltip": true
-    }
+    "tooltip-format": "Batterie : {capacity}%\nAutonomie : {time}\nCycles : {cycles}",
+    "on-click": "archel settings"
+  },
+  "clock": {
+    "interval": 1,
+    "format": "󰥔 {:%H:%M}",
+    "tooltip": true
+  },
+  "reload_style_on_change": true,
+  "custom/media-prev": {
+    "format": "󰒮",
+    "tooltip": "Piste précédente",
+    "on-click": "~/.config/waybar/scripts/media.py prev",
+    "icon": false,
+    "image-path": "/home/axel/.config/waybar/transparent.png",
+    "icon-spacing": 0,
+    "icon-size": 1
+  },
+  "custom/media-info": {
+    "exec": "~/.config/waybar/scripts/media.py widget",
+    "return-type": "json",
+    "format": "{}",
+    "restart-interval": 1,
+    "escape": false,
+    "tooltip": true,
+    "icon": false,
+    "image-path": "/home/axel/.config/waybar/transparent.png",
+    "icon-spacing": 0,
+    "icon-size": 1
+  },
+  "custom/media-toggle": {
+    "exec": "~/.config/waybar/scripts/media.py buttond toggle",
+    "return-type": "json",
+    "format": "{}",
+    "tooltip": "Lecture / pause",
+    "on-click": "~/.config/waybar/scripts/media.py toggle",
+    "icon": false,
+    "image-path": "/home/axel/.config/waybar/transparent.png",
+    "icon-spacing": 0,
+    "icon-size": 1
+  },
+  "custom/media-next": {
+    "format": "󰒭",
+    "tooltip": "Piste suivante",
+    "on-click": "~/.config/waybar/scripts/media.py next",
+    "icon": false,
+    "image-path": "/home/axel/.config/waybar/transparent.png",
+    "icon-spacing": 0,
+    "icon-size": 1
+  },
+  "custom/media-source": {
+    "exec": "~/.config/waybar/scripts/media.py buttond source",
+    "return-type": "json",
+    "format": "{}",
+    "tooltip": "Choisir / lancer un lecteur (Spotify, VLC)",
+    "on-click": "~/.config/waybar/scripts/media.py choose",
+    "icon": false,
+    "image-path": "/home/axel/.config/waybar/transparent.png",
+    "icon-spacing": 0,
+    "icon-size": 1
+  }
 }

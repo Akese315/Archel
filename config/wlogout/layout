@@ -1,0 +1,14 @@
+{
+    "label": "shutdown",
+    "action": "systemctl poweroff",
+    "text": "󰐥",
+    "keybind": "s",
+    "circular": true
+}
+{
+    "label": "reboot",
+    "action": "systemctl reboot",
+    "text": "󰜉",
+    "keybind": "r",
+    "circular": true
+}

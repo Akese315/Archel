@@ -7,7 +7,7 @@
 
 * {
     font-family: "Noto Sans", "Font Awesome 6 Free", "JetBrainsMono Nerd Font", sans-serif;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 500;
     border: none;
     min-height: 0;
@@ -17,7 +17,7 @@ window#waybar {
     background: rgba(46, 43, 63, 0.90);
     color: #f4f1fb;
 
-    border-radius: 18px;
+    border-radius: 0;
 
     margin: 8px 14px;
     padding: 0 10px;
@@ -37,10 +37,10 @@ window#waybar {
 
     border-radius: 13px;
 
-    padding: 0 16px;
-    margin: 7px 4px;
+    padding: 0 10px;
+    margin: 6px 3px;
 
-    min-width: 72px;
+    min-width: 0;
 
     transition:
         background 150ms ease,
@@ -52,24 +52,38 @@ window#waybar {
    ========================================================= */
 
 #custom-launcher {
-    font-size: 25px;
+    font-size: 22px;
     color: #f7b8d3; /* rose */
 
     padding: 0;
-    margin: 7px 5px;
+    margin: 6px 4px;
 
-    /* bouton carré 50×50 (barre 64 − 2×7 de marge) → glyphe 󰐥 centré */
-    min-width: 50px;
-    min-height: 50px;
+    /* bouton carré 36×36 (barre 48 − 2×6 de marge) → glyphe 󰐥 centré */
+    min-width: 36px;
+    min-height: 36px;
 
     border-radius: 13px;
 
     background: rgba(247, 184, 211, 0.10);
+    border: 1px solid rgba(247, 184, 211, 0.25);
+    box-shadow: 0 0 0 rgba(247, 184, 211, 0);
+
+    transition: background-color 140ms ease, color 140ms ease,
+                border-color 140ms ease, box-shadow 140ms ease;
 }
 
 #custom-launcher:hover {
+    color: #fbdce9;
     background: rgba(247, 184, 211, 0.22);
-    color: #ffd6ba;
+    border-color: rgba(247, 184, 211, 0.55);
+    box-shadow: none;
+}
+
+#custom-launcher:active {
+    color: #ffd6ba; /* pêche */
+    background: rgba(255, 214, 186, 0.35);
+    border-color: #ffd6ba;
+    box-shadow: 0 0 6px rgba(255, 214, 186, 0.35);
 }
 
 /* =========================================================
@@ -84,15 +98,15 @@ window#waybar {
 #taskbar button {
     background: transparent;
 
-    /* icône 40px dans bouton carré 58×58 : padding symétrique (58−40)/2 = 9px
+    /* icône 34px dans bouton carré 44×44 : padding symétrique (44−34)/2 = 5px
        → icône centrée que waybar centre l'image ou la colle à gauche */
-    padding: 0 9px;
-    margin: 3px 5px;
+    padding: 0 5px;
+    margin: 2px 4px;
 
     border-radius: 13px;
 
-    min-width: 58px;
-    min-height: 58px;
+    min-width: 44px;
+    min-height: 44px;
 
     transition:
         background 150ms ease,
@@ -112,7 +126,7 @@ window#waybar {
    ========================================================= */
 
 #cpu {
-    min-width: 82px;
+    min-width: 62px;
     color: #a8d8ea;
 }
 
@@ -125,7 +139,7 @@ window#waybar {
    ========================================================= */
 
 #memory {
-    min-width: 82px;
+    min-width: 62px;
     color: #c9b8f0;
 }
 
@@ -138,7 +152,7 @@ window#waybar {
    ========================================================= */
 
 #network {
-    min-width: 130px;
+    min-width: 96px;
     color: #a8e6cf;
 }
 
@@ -155,7 +169,7 @@ window#waybar {
    ========================================================= */
 
 #pulseaudio {
-    min-width: 90px;
+    min-width: 66px;
     color: #ffd6ba;
 }
 
@@ -172,7 +186,7 @@ window#waybar {
    ========================================================= */
 
 #battery {
-    min-width: 84px;
+    min-width: 64px;
     color: #a8e6cf;
 }
 
@@ -204,9 +218,9 @@ window#waybar {
    ========================================================= */
 
 #clock {
-    min-width: 100px;
+    min-width: 74px;
 
-    font-size: 17px;
+    font-size: 15px;
     font-weight: 600;
 
     color: #f7b8d3;
@@ -232,3 +246,101 @@ tooltip {
 
     font-size: 14px;
 }
+
+/* =========================================================
+   ARCHEL MEDIA WIDGET (depuis ~/archel-media-widget/waybar/style.css)
+   ========================================================= */
+
+/* Archel — compact media widget */
+#custom-media-prev,
+#custom-media-toggle,
+#custom-media-next,
+#custom-media-source {
+    color: #e5e3ed;
+    background: rgba(46, 42, 62, 0.72);
+    padding: 0 6px;
+    margin: 4px 1px;
+    min-width: 32px;   /* taille fixe : l'icône Ⅱ/▶ ne fait pas varier la largeur */
+    min-height: 32px;
+    font-size: 16px;
+    border: 1px solid rgba(197, 181, 232, 0.28);
+    border-radius: 9px;
+    box-shadow: 0 0 0 rgba(197, 181, 232, 0);
+    transition: background-color 140ms ease, color 140ms ease,
+                border-color 140ms ease, box-shadow 140ms ease;
+}
+
+/* le glyphe vit dans un label enfant (icon:true) : on lui donne la largeur
+   du contenu du bouton pour qu'il soit centré, pas collé à gauche */
+#custom-media-prev label,
+#custom-media-toggle label,
+#custom-media-next label,
+#custom-media-source label {
+    min-width: 31px;   /* = min-width du bouton (32) - image 1px : le label remplit le contenu, le texte est centré */
+}
+#custom-launcher label {
+    min-width: 35px;
+}
+
+#custom-media-info {
+    color: #e5e3ed;
+    background: rgba(46, 42, 62, 0.72);
+    padding: 0 9px;
+    margin: 4px 1px;
+    border-top: 1px solid rgba(197, 181, 232, 0.28);
+    border-bottom: 1px solid rgba(197, 181, 232, 0.28);
+    font-family: "JetBrainsMono Nerd Font";
+    font-size: 11px;
+    min-width: 340px;   /* largeur fixe : le marquee ne décale plus les boutons */
+}
+
+#custom-media-prev:hover,
+#custom-media-next:hover,
+#custom-media-source:hover {
+    color: #efeaf9;
+    background: rgba(197, 181, 232, 0.22);
+    border-color: rgba(197, 181, 232, 0.55);
+    box-shadow: none;
+}
+
+#custom-media-toggle {
+    color: #f39eaa;
+    background: rgba(243, 158, 170, 0.10);
+}
+
+#custom-media-toggle:hover {
+    color: #f8cdd5;
+    background: rgba(243, 158, 170, 0.25);
+    border-color: rgba(243, 158, 170, 0.65);
+    box-shadow: none;
+}
+
+/* état au clic */
+#custom-media-prev:active,
+#custom-media-toggle:active,
+#custom-media-next:active,
+#custom-media-source:active {
+    color: #f8cdd5;
+    background: rgba(243, 158, 170, 0.40);
+    border-color: rgba(243, 158, 170, 0.8);
+    box-shadow: none;
+}
+
+#custom-media-info:hover {
+    background: rgba(72, 68, 95, 0.85);
+}
+
+#custom-media-info.playing {
+    color: #e5e3ed;
+}
+
+#custom-media-info.paused {
+    color: #aaa6bb;
+}
+
+/* =========================================================
+   HOVER : fonctionne nativement via #custom-media-*:hover car
+   "image-path" (png 1x1 transparent) dans la config waybar garde le nom du module sur
+   la box GTK qui recoit le prelight (bug waybar 0.16.0 #5459 :
+   sinon le nom est sur le label enfant, jamais en :hover).
+   ========================================================= */

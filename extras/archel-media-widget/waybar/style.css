@@ -1,0 +1,93 @@
+/* Archel — compact media widget */
+#custom-media-prev,
+#custom-media-toggle,
+#custom-media-next,
+#custom-media-source {
+    color: #e5e3ed;
+    background: rgba(46, 42, 62, 0.72);
+    padding: 0 6px;
+    margin: 4px 1px;
+    min-width: 32px;   /* taille fixe : l'icône Ⅱ/▶ ne fait pas varier la largeur */
+    min-height: 32px;
+    font-size: 16px;
+    border: 1px solid rgba(197, 181, 232, 0.28);
+    border-radius: 9px;
+    box-shadow: 0 0 0 rgba(197, 181, 232, 0);
+    transition: background-color 140ms ease, color 140ms ease,
+                border-color 140ms ease, box-shadow 140ms ease;
+}
+
+/* le glyphe vit dans un label enfant (icon:true) : on lui donne la largeur
+   du contenu du bouton pour qu'il soit centré, pas collé à gauche */
+#custom-media-prev label,
+#custom-media-toggle label,
+#custom-media-next label,
+#custom-media-source label {
+    min-width: 31px;   /* = min-width du bouton (32) - image 1px : le label remplit le contenu, le texte est centré */
+}
+#custom-launcher label {
+    min-width: 35px;
+}
+
+#custom-media-info {
+    color: #e5e3ed;
+    background: rgba(46, 42, 62, 0.72);
+    padding: 0 9px;
+    margin: 4px 1px;
+    border-top: 1px solid rgba(197, 181, 232, 0.28);
+    border-bottom: 1px solid rgba(197, 181, 232, 0.28);
+    font-family: "JetBrainsMono Nerd Font";
+    font-size: 11px;
+    min-width: 340px;   /* largeur fixe : le marquee ne décale plus les boutons */
+}
+
+#custom-media-prev:hover,
+#custom-media-next:hover,
+#custom-media-source:hover {
+    color: #efeaf9;
+    background: rgba(197, 181, 232, 0.22);   /* lavande translucide */
+    border-color: rgba(197, 181, 232, 0.55);
+    box-shadow: none;
+}
+
+#custom-media-toggle {
+    color: #f39eaa;
+    background: rgba(243, 158, 170, 0.10);
+}
+
+#custom-media-toggle:hover {
+    color: #f8cdd5;
+    background: rgba(243, 158, 170, 0.25);   /* rose translucide */
+    border-color: rgba(243, 158, 170, 0.65);
+    box-shadow: none;
+}
+
+/* état au clic */
+#custom-media-prev:active,
+#custom-media-toggle:active,
+#custom-media-next:active,
+#custom-media-source:active {
+    color: #f8cdd5;
+    background: rgba(243, 158, 170, 0.40);
+    border-color: rgba(243, 158, 170, 0.8);
+    box-shadow: none;
+}
+
+#custom-media-info:hover {
+    background: rgba(72, 68, 95, 0.85);
+}
+
+#custom-media-info.playing {
+    color: #e5e3ed;
+}
+
+#custom-media-info.paused {
+    color: #aaa6bb;
+}
+
+/* =========================================================
+   HOVER : fonctionne nativement via #custom-media-*:hover car
+   "image-path" (png 1x1 transparent) dans la config waybar garde le nom du module sur
+   la box GTK qui recoit le prelight (bug waybar 0.16.0 #5459 :
+   sinon le nom est sur le label enfant, jamais en :hover).
+   ========================================================= */

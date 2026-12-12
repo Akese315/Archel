@@ -1,0 +1,9 @@
+# Paquets AUR (nécessitent yay, paru ou équivalent)
+# Installés par : ./install.sh --packages (si yay est présent)
+
+catppuccin-gtk-theme-mocha
+bibata-cursor-theme
+
+# Optionnels (décommentez si besoin)
+# spotify
+# discord

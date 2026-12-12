@@ -1,0 +1,23 @@
+configuration {
+  modi: "drun,run,window";
+  show-icons: true;
+  icon-theme: "Papirus-Dark";
+  drun-display-format: "{icon} {name}";
+  window-format: "{w} · {c} · {t}";
+  font: "JetBrainsMono Nerd Font 11";
+  sorting-method: "fzf";
+  matching: "fuzzy";
+  sort: true;
+  threads: 0;
+  scroll-method: 0;
+  disable-history: false;
+  show-match: true;
+  case-sensitive: false;
+  cycle: true;
+  eh: 2;
+  fullscreen: false;
+  kb-accept-entry: "Return,KP_Enter";
+  kb-remove-to-eol: "";
+}
+
+@theme "pastel"

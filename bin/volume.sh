@@ -15,9 +15,9 @@ get_pct() {
 }
 
 case "${1:-get}" in
-    up)   NEW=$(( $(get_pct) + 10 )); [ "$NEW" -gt 100 ] && NEW=100
+    up)   NEW=$(( $(get_pct) + 5 )); [ "$NEW" -gt 100 ] && NEW=100
           pactl set-sink-volume "$SINK" "${NEW}%" ;;
-    down) NEW=$(( $(get_pct) - 10 )); [ "$NEW" -lt 0 ] && NEW=0
+    down) NEW=$(( $(get_pct) - 5 )); [ "$NEW" -lt 0 ] && NEW=0
           pactl set-sink-volume "$SINK" "${NEW}%" ;;
     mute) pactl set-sink-mute "$SINK" toggle ;;
     get)  ;;

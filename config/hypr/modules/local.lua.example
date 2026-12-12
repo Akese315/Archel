@@ -1,0 +1,10 @@
+-- Surcharges propres à CETTE machine.
+-- Copier ce fichier vers modules/local.lua (non versionné) et adapter les
+-- noms de sortie vus dans `hyprctl monitors`.
+--
+-- Exemple : tour de bureau avec deux écrans.
+-- Le premier écran est en 3840x2160 à l'échelle 1.5, soit 2560 px logiques ;
+-- le second commence donc à x = 2560.
+
+hl.monitor({ output = "DP-2",     mode = "3840x2160@60",  position = "0x0",    scale = 1.5 })
+hl.monitor({ output = "HDMI-A-2", mode = "1920x1080@144", position = "2560x0", scale = 1.0 })

@@ -1,0 +1,109 @@
+/* ============================================================
+   Nebula — Rofi theme
+   Fond #11131B, surface #1B202D, accent #31C8F0,
+   accent2 #8BE5FA, texte #EDF2FA / #929DB1.
+   ============================================================ */
+
+* {
+  bg:       #11131bf2;
+  bg-alt:   #1b202de6;
+  bg-sel:   #193e50ff;
+  fg:       #edf2fa;
+  fg-dim:   #929db1;
+  accent:   #31c8f0;
+  accent2:  #8be5fa;
+  folder:   #75cff4;
+  bord:     #30394a;
+  font: "JetBrainsMono Nerd Font 11";
+}
+
+window {
+  width: 720px;
+  border: 1px;
+  border-color: @accent;
+  border-radius: 6px;
+  background-color: @bg;
+  padding: 0px;
+  spacing: 0px;
+  children: [ inputbar, listview ];
+}
+
+inputbar {
+  background-color: @bg-alt;
+  padding: 12px 16px;
+  spacing: 10px;
+  children: [ prompt, entry ];
+  border: 0px 0px 1px 0px;
+  border-color: @bord;
+  border-radius: 6px 6px 0px 0px;
+}
+
+prompt {
+  background-color: transparent;
+  text-color: @accent;
+  font: "JetBrainsMono Nerd Font Bold 12";
+  content: "▸ nebula //";
+}
+
+entry {
+  background-color: transparent;
+  text-color: @fg;
+  placeholder: "SEARCH SYSTEMS…";
+  placeholder-color: @fg-dim;
+}
+
+listview {
+  background-color: transparent;
+  padding: 6px;
+  lines: 10;
+  spacing: 2px;
+  fixed-height: false;
+  dynamic: true;
+  scrollbar: true;
+  border: 0px;
+}
+
+scrollbar {
+  width: 4px;
+  background-color: transparent;
+  handle-color: @bord;
+  handle-width: 4px;
+  border: 0px;
+}
+
+element {
+  background-color: transparent;
+  text-color: @fg;
+  padding: 8px 12px;
+  spacing: 10px;
+  border: 0px 0px 0px 3px;
+  border-color: transparent;
+  border-radius: 3px;
+}
+
+element normal.normal {
+  background-color: transparent;
+  text-color: @fg;
+}
+
+element alternate.normal {
+  background-color: transparent;
+  text-color: @fg;
+}
+
+element selected.normal {
+  background-color: @bg-sel;
+  text-color: @fg;
+  border-color: @accent;
+}
+
+element-icon {
+  size: 22px;
+  background-color: transparent;
+}
+
+element-text {
+  background-color: transparent;
+  text-color: inherit;
+  highlight: bold #31c8f0;
+}

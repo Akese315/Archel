@@ -1,0 +1,64 @@
+{
+  "modules-left": [
+    "custom/launcher",
+    "custom/media-prev",
+    "custom/media-info",
+    "custom/media-toggle",
+    "custom/media-next",
+    "custom/media-source"
+  ],
+
+  "modules-center": [],
+
+  "custom/media-prev": {
+    "image-path": "~/.config/waybar/transparent.png",
+    "icon-spacing": 0,
+    "icon-size": 1,
+    "format": "󰒮",
+    "tooltip": "Piste précédente",
+    "on-click": "~/.config/waybar/scripts/media.py prev"
+  },
+
+  "custom/media-info": {
+    "image-path": "~/.config/waybar/transparent.png",
+    "icon-spacing": 0,
+    "icon-size": 1,
+    "exec": "~/.config/waybar/scripts/media.py widget",
+    "return-type": "json",
+    "format": "{}",
+    "restart-interval": 1,
+    "escape": false,
+    "tooltip": true
+  },
+
+  "custom/media-toggle": {
+    "image-path": "~/.config/waybar/transparent.png",
+    "icon-spacing": 0,
+    "icon-size": 1,
+    "exec": "~/.config/waybar/scripts/media.py buttond toggle",
+    "return-type": "json",
+    "format": "{}",
+    "tooltip": "Lecture / pause",
+    "on-click": "~/.config/waybar/scripts/media.py toggle"
+  },
+
+  "custom/media-next": {
+    "image-path": "~/.config/waybar/transparent.png",
+    "icon-spacing": 0,
+    "icon-size": 1,
+    "format": "󰒭",
+    "tooltip": "Piste suivante",
+    "on-click": "~/.config/waybar/scripts/media.py next"
+  },
+
+  "custom/media-source": {
+    "image-path": "~/.config/waybar/transparent.png",
+    "icon-spacing": 0,
+    "icon-size": 1,
+    "exec": "~/.config/waybar/scripts/media.py buttond source",
+    "return-type": "json",
+    "format": "{}",
+    "tooltip": "Choisir / lancer un lecteur (Spotify, VLC)",
+    "on-click": "~/.config/waybar/scripts/media.py choose"
+  }
+}

@@ -1,6 +1,6 @@
 hl.config({
     input = {
-        kb_layout = "us",
+        kb_layout = "fr",
         kb_variant = "",
         kb_model = "",
         kb_options = "",
@@ -11,7 +11,7 @@ hl.config({
         repeat_delay = 300,  -- ms avant répétition (défaut ~660)
         repeat_rate = 50,    -- répétitions/s en maintien (défaut ~25)
         touchpad = {
-            natural_scroll = false,
+            natural_scroll = true,
         },
     },
 })

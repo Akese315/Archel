@@ -1,0 +1,15 @@
+# Fichiers générés à l'exécution (ne pas versionner)
+**/config-active.json
+**/.mode
+**/.waybar-hidden
+**/.waybar-dynamic.lock
+**/__pycache__/
+config/hypr/modules/archel.lua
+config/hypr/modules/local.lua
+
+# Sauvegardes et fichiers temporaires
+*.bak
+*.bak-*
+*.swp
+*.tmp
+.DS_Store
