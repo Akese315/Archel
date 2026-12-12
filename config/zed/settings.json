@@ -8,14 +8,18 @@
 // command palette (cmd-shift-p / ctrl-shift-p)
 {
   "agent": {
+    "default_model": {
+      "provider": "mistral",
+      "model": "mistral-large-latest",
+      "enable_thinking": false
+    },
     "favorite_models": [],
     "default_profile": "minimal",
     "model_parameters": []
   },
   "ssh_connections": [
     {
-      "host": "thor.sealix.eu",
-      "username": "egate",
+      "host": "thor",
       "args": [],
       "projects": [
         {
