@@ -1,3 +1,5 @@
+local HOME = os.getenv("HOME")
+
 local M = {
     terminal = "kitty",
     fileManager = "thunar",
@@ -6,7 +8,8 @@ local M = {
     launcher = "wofi --show drun",
     zed = "zeditor",
     spotify = "spotify",
-    hyprlock = "env XKB_DEFAULT_LAYOUT=fr XKB_DEFAULT_VARIANT= XKB_DEFAULT_MODEL=pc105 hyprlock",
+    -- Lit la disposition clavier active avant de verrouiller (voir bin/lock.sh).
+    hyprlock = HOME .. "/bin/lock.sh",
 }
 
 return M
