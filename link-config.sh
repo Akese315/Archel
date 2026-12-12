@@ -24,7 +24,7 @@ CONFIG_DST="$HOME/.config"
 APPS_DST="$HOME/.local/share/applications"
 
 # Sous-dossiers de ~/.config gérés par le dépôt.
-DOTFILES=(hypr waybar rofi kitty wlogout zed Thunar gtk-3.0)
+DOTFILES=(hypr waybar mako rofi kitty wlogout zed Thunar gtk-3.0 gtk-4.0)
 
 BLUE=$'\e[1;34m'; GREEN=$'\e[1;32m'; YELLOW=$'\e[1;33m'; RED=$'\e[1;31m'; RESET=$'\e[0m'
 info() { echo "  → $*"; }
